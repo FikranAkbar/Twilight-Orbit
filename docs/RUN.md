@@ -23,4 +23,6 @@ Desktop debug keys: WASD / arrows move, Esc pause. Mouse drag in the bottom 60% 
 On the phone: drag anywhere below the HUD row (y >= 320 of 1280) to spawn the joystick, release to stop; `II` top-right pauses; Android back button pauses/resumes (quits only on game-over/win screens).
 
 Art: Twilight Storybook v2 (hand-drawn, 2x retina PNGs at scale 0.5 or the per-row scale in GDD §6, Linear filter, `default_texture_filter=1`) — 6 raw sheets in `art/twilight_v2/raw/`, slicer `art/twilight_v2/extract_v2.py`, manifest `art/twilight_v2/manifest.json`, staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`, copied into `assets/{sprites,tiles,ui,vfx}/`. Previous packs (`art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/`) are superseded. Numbers live in `scripts/balance.gd` (mirrors GDD §7).
+Remote: `origin` = https://github.com/FikranAkbar/Twilight-Orbit (branch `main`; `.gitignore` excludes `.godot/`, `build/`, `*.keystore`, `export_presets.cfg`, `__pycache__/`). Commit style: one commit per verified build slice, verify before commit.
+
 Contract for other agents (Antigravity = ideas + asset generation; Hermes = build-lane integration): `docs/HANDOFF_SPEC.md` (section 3 = pack `manifest.json` schema, section 3.1 = migration SOP for a new asset pack). Current progress page: `docs/progress.html`.
