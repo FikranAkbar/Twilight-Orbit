@@ -1,8 +1,10 @@
 extends Node2D
-## Dungeon Orbit — expanded arena loop (GDD v0.3 §2, §4, §5, §7):
+## Twilight Orbit — main loop (GDD v0.7 §5, §8): live-diorama main menu (State.MENU) -> Play -> Pause/LevelUp ->
+## GameOver/Win -> Retry (straight to Play) or Main Menu; local records via scripts/save_data.gd.
 ## 2880x2880 bounded courtyard, Camera2D following the player, camera-edge enemy spawner,
 ## straggler repositioning, landmarks (chest / shrine), off-screen arrows, XP/level-up, pause, win/lose, retry.
-## Test-harness flags (after `--`): --autoplay, --selftest, --shot=<png>, --shottime=<s>, --shotlevelup=<png>.
+## Test-harness flags (after `--`): --autoplay, --selftest, --dbg, --noinput, --shot=<png> --shottime=<s>,
+## --shotlevelup=<png>, --shotmenu=<png>. Every flag except --shotmenu= / --selftest boots straight into PLAY.
 
 const B := preload("res://scripts/balance.gd")
 const L := preload("res://scripts/world_layout.gd")
@@ -11,10 +13,11 @@ const PlayerScene := preload("res://scenes/gameplay/player.tscn")
 const EnemyScene := preload("res://scenes/gameplay/enemy.tscn")
 const GemScene := preload("res://scenes/gameplay/xp_gem.tscn")
 const LandmarkScene := preload("res://scenes/gameplay/landmark.tscn")
+const SaveData := preload("res://scripts/save_data.gd")
 
-enum State { PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }
+enum State { MENU, PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }
 
-var state: int = State.PLAY
+var state: int = State.MENU
 var run_time := 0.0
 var kills := 0
 var level := 1
@@ -30,12 +33,15 @@ var hud = null
 var cam = null
 var chest = null
 var shrine = null
+var muted := false
 
 # test harness only
 var autoplay := false
 var auto_pick_id := ""
 var shot_path := ""
 var shot_levelup := ""
+var shot_menu := ""
+var noinput := false
 var shot_time := 6.0
 var shot_wait := 0.0
 var shot_done := false
@@ -76,12 +82,26 @@ func _ready() -> void:
 	hud.pause_pressed.connect(_pause_game)
 	hud.resume_pressed.connect(_resume_game)
 	hud.retry_pressed.connect(_retry)
+	hud.menu_pressed.connect(_goto_menu)
+	hud.play_pressed.connect(_on_play_pressed)
+	hud.sound_toggled.connect(_on_sound_toggled)
 	hud.upgrade_chosen.connect(_on_upgrade_chosen)
 	hud.set_level(level)
 	hud.set_xp(0.0)
 	hud.set_time(0.0)
 	hud.set_kills(0)
+	muted = bool(SaveData.apply_mute())
 	print("greybox: run start world=", L.WORLD_SIZE, " spawn=", L.SPAWN_POS, " viewport=", get_viewport_rect().size)
+	var auto_start := false
+	if get_tree().has_meta("auto_start_play"):
+		auto_start = bool(get_tree().get_meta("auto_start_play"))
+		get_tree().remove_meta("auto_start_play")
+	if selftest:
+		_enter_menu(true)
+	elif auto_start or autoplay or dbg or noinput or shot_path != "" or shot_levelup != "":
+		_begin_play(true)
+	else:
+		_enter_menu(true)
 
 
 func _parse_args() -> void:
@@ -101,6 +121,57 @@ func _parse_args() -> void:
 		elif arg.begins_with("--shotlevelup="):
 			shot_levelup = arg.substr(14)
 			autoplay = true
+		elif arg.begins_with("--shotmenu="):
+			shot_menu = arg.substr(11)
+		elif arg == "--noinput":
+			noinput = true
+
+
+func _enter_menu(_instant: bool) -> void:
+	# Live-diorama main menu (GDD §5/§8): tree unpaused, mage parked at the plaza with 3 showcase blades + ring.
+	state = State.MENU
+	get_tree().paused = false
+	run_time = 0.0
+	if player != null:
+		player.call("set_menu_showcase", true)
+	if cam != null:
+		cam.offset = Vector2(0.0, 35.0)
+	var rec: Dictionary = SaveData.load_data()
+	hud.call("show_menu", rec, muted)
+	print("greybox: menu shown best_time=", rec["best_time"], " best_kills=", rec["best_kills"], " wins=", rec["wins"], " muted=", muted)
+
+
+func _begin_play(instant: bool) -> void:
+	state = State.PLAY
+	get_tree().paused = false
+	player.call("set_menu_showcase", false)
+	if cam != null:
+		cam.offset = Vector2.ZERO
+	hud.call("show_gameplay_hud", true)
+	if instant:
+		hud.call("hide_menu")
+	else:
+		hud.call("fade_out_menu")
+	print("greybox: play start")
+
+
+func _on_play_pressed() -> void:
+	if state == State.MENU:
+		_begin_play(false)
+
+
+func _goto_menu() -> void:
+	# clean reset: fresh scene boots into State.MENU with the updated records
+	get_tree().paused = false
+	if get_tree().has_meta("auto_start_play"):
+		get_tree().remove_meta("auto_start_play")
+	get_tree().reload_current_scene()
+
+
+func _on_sound_toggled(m: bool) -> void:
+	muted = m
+	SaveData.set_muted(m)
+	print("greybox: sound_muted=", m)
 
 
 func _spawn_landmark(kind: String, pos: Vector2) -> void:
@@ -323,22 +394,26 @@ func _on_move_changed(vec: Vector2) -> void:
 func _on_player_died() -> void:
 	state = State.GAMEOVER
 	get_tree().paused = true
-	hud.show_game_over(run_time, kills, level)
-	print("greybox: game over time=", snappedf(run_time, 0.1), " kills=", kills, " level=", level)
+	var res: Dictionary = SaveData.record_run(run_time, kills, false)
+	var nb: bool = bool(res["new_best_time"]) or bool(res["new_best_kills"])
+	hud.call("show_game_over", run_time, kills, level, nb)
+	print("greybox: game over time=", snappedf(run_time, 0.1), " kills=", kills, " level=", level, " new_best=", nb)
 	_quit_if_harness()
 
 
 func _quit_if_harness() -> void:
 	# --autoplay runs stop on their own at win / game over; screenshot modes need the process alive.
-	if autoplay and shot_path == "" and shot_levelup == "" and not selftest:
+	if autoplay and shot_path == "" and shot_levelup == "" and shot_menu == "" and not selftest:
 		get_tree().quit()
 
 
 func _win() -> void:
 	state = State.WIN
 	get_tree().paused = true
-	hud.show_win(run_time, kills, level)
-	print("greybox: win time=", snappedf(run_time, 0.1), " kills=", kills, " level=", level)
+	var res: Dictionary = SaveData.record_run(run_time, kills, true)
+	var nb: bool = bool(res["new_best_time"]) or bool(res["new_best_kills"])
+	hud.call("show_win", run_time, kills, level, nb)
+	print("greybox: win time=", snappedf(run_time, 0.1), " kills=", kills, " level=", level, " new_best=", nb)
 	_quit_if_harness()
 
 
@@ -347,7 +422,7 @@ func _pause_game() -> void:
 		return
 	state = State.PAUSED
 	get_tree().paused = true
-	hud.show_pause(run_time, kills, level)
+	hud.call("show_pause", run_time, kills, level, muted)
 
 
 func _resume_game() -> void:
@@ -359,18 +434,25 @@ func _resume_game() -> void:
 
 
 func _retry() -> void:
+	# RETRY jumps straight back into PLAY (the fresh scene sees the meta flag in _ready)
 	get_tree().paused = false
+	get_tree().set_meta("auto_start_play", true)
 	get_tree().reload_current_scene()
 
 
 func _on_back_request() -> void:
 	match state:
+		State.MENU:
+			if not bool(hud.call("close_guide")):
+				get_tree().quit()
 		State.PLAY:
 			_pause_game()
 		State.PAUSED:
 			_resume_game()
+		State.GAMEOVER, State.WIN:
+			_goto_menu()
 		_:
-			get_tree().quit()
+			pass
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -379,6 +461,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_pause_game()
 		elif state == State.PAUSED:
 			_resume_game()
+		elif state == State.MENU:
+			hud.call("close_guide")
 
 
 func _notification(what: int) -> void:
@@ -444,30 +528,53 @@ func _autoplay_move() -> void:
 
 
 func _tick_selftest(delta: float) -> void:
-	# Headless check of the pause -> resume -> win overlay state machine (no user input needed).
+	# Headless walk of the v1.0 state machine: MENU -> PLAY (via hud.play_pressed) -> pause -> resume -> win overlay.
 	_st_wall += delta
 	match _st_phase:
 		0:
+			if _st_wall >= 0.3:
+				var blades: int = int(player.call("showcase_blade_count"))
+				var ring_on: bool = bool(player.call("is_ring_visible"))
+				var menu_ok: bool = state == State.MENU and not get_tree().paused and bool(hud.call("is_menu_visible")) and not bool(hud.call("is_gameplay_hud_visible")) and bool(player.showcase) and blades == 3 and ring_on
+				print("greybox: selftest menu_ok=", menu_ok, " state=", state, " tree_paused=", get_tree().paused, " showcase_blades=", blades, " ring=", ring_on)
+				hud.call("_open_guide")
+				var g_open: bool = bool(hud.call("is_guide_open"))
+				var g_closed: bool = bool(hud.call("close_guide"))
+				var g_after: bool = bool(hud.call("is_guide_open"))
+				print("greybox: selftest guide_ok=", g_open and g_closed and not g_after, " open=", g_open, " closed=", g_closed, " after=", g_after)
+				hud.emit_signal("sound_toggled", true)
+				hud.emit_signal("sound_toggled", false)
+				print("greybox: selftest sound_toggle_ok=", not muted)
+				hud.emit_signal("play_pressed")
+				_st_wall = 0.0
+				_st_phase = 1
+		1:
+			if _st_wall >= 0.5:
+				var played: bool = state == State.PLAY and not get_tree().paused and not bool(hud.call("is_menu_visible")) and bool(hud.call("is_gameplay_hud_visible")) and not bool(player.showcase) and int(player.call("showcase_blade_count")) == 0 and not bool(player.call("is_ring_visible"))
+				print("greybox: selftest menu_play_ok=", played, " state=", state, " run_time=", snappedf(run_time, 0.1))
+				_st_wall = 0.0
+				_st_phase = 2
+		2:
 			if run_time >= 0.8:
 				_st_hold = run_time
 				_pause_game()
 				_st_wall = 0.0
-				_st_phase = 1
-		1:
+				_st_phase = 3
+		3:
 			if _st_wall >= 0.5:
 				var held: bool = absf(run_time - _st_hold) < 0.0001 and state == State.PAUSED
 				print("greybox: selftest pause_held=", held, " state=", state, " tree_paused=", get_tree().paused)
 				_resume_game()
 				_st_wall = 0.0
-				_st_phase = 2
-		2:
+				_st_phase = 4
+		4:
 			if _st_wall >= 0.5:
 				var moved: bool = run_time > _st_hold + 0.2 and state == State.PLAY and not get_tree().paused
 				print("greybox: selftest resumed_ok=", moved, " state=", state, " run_time=", snappedf(run_time, 0.1))
 				_win()
 				_st_wall = 0.0
-				_st_phase = 3
-		3:
+				_st_phase = 5
+		5:
 			if _st_wall >= 0.3:
 				print("greybox: selftest win_overlay state=", state, " tree_paused=", get_tree().paused)
 				get_tree().quit()
@@ -475,6 +582,14 @@ func _tick_selftest(delta: float) -> void:
 
 func _tick_shot(delta: float) -> void:
 	if shot_done:
+		return
+	if shot_menu != "":
+		# --shotmenu: stay in State.MENU, let the diorama settle 0.8 s, save, quit
+		if state == State.MENU:
+			shot_wait += delta
+			if shot_wait >= 0.8:
+				shot_done = true
+				_save_shot(shot_menu)
 		return
 	var target_path := ""
 	if shot_levelup != "":

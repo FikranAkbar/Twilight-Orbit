@@ -1,6 +1,8 @@
-# Dungeon Orbit — Game Design Document
+# Twilight Orbit — Game Design Document
 
-Status: draft v0.6 — **Rombak Total v2**: hand-drawn Twilight Storybook pack (`art/twilight_v2/`), camera zoom 1.25, Y-sorted world + props, additive VFX, storybook HUD (updated: 2026-12-19)
+> Formerly "Dungeon Orbit"; renamed to **Twilight Orbit** on 2026-12-20 (user decision, v1.0 wrapper). The project folder slug stays `dungeon-orbit`.
+
+Status: v0.7 / **v1.0 wrapper** — Twilight Orbit rebrand, live-diorama main menu (`State.MENU`), local save (`user://save.cfg`), storybook UI buttons + 9-slice upgrade cards (`ui_card_bg`), on top of Rombak Total v2 (hand-drawn Twilight Storybook pack, camera zoom 1.25, Y-sorted world + props, additive VFX, storybook HUD) (updated: 2026-12-20)
 Inputs: `docs/GDD_v0.1_original.md`, `docs/GDD_expanded_arena_input.md`, `docs/proposals/rombak_total_v2_twilight_storybook.md` (v2 build-lane spec), reference art in `art/reference/`
 (`key_visual.jpg`, `expanded_map_overview.jpg`, `expanded_midrun_mockup.jpg`, `expanded_open_arena.jpg`, `hd2d_batch1_design_sheet.jpg`, `hd2d_batch2_environment_sheet.jpg`, `storybook_twilight_mockup.jpg`). Current assets = **Twilight Storybook v2** hand-drawn pack sliced from `art/twilight_v2/raw/*.jpg` by `art/twilight_v2/extract_v2.py` (manifest `art/twilight_v2/manifest.json`); the previous packs (`art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/`) are kept as reference only.
 Decisions marked `DEFAULT` were taken without a user answer and can be overridden (gate G3 still open).
@@ -12,7 +14,7 @@ Decisions marked `DEFAULT` were taken without a user answer and can be overridde
 - Orientation / base resolution: Portrait, viewport 720x1280, stretch canvas_items / expand / fractional
 - World: **2880 x 2880 world px**, outer wall 48 px thick (playable area 48..2832), Camera2D zoom **1.25** -> visible **576x1024** world px (5 x 2.8 screens of travel)
 - Audience / session length: single player, offline, 3:00 run
-- Title: Dungeon Orbit (DEFAULT)
+- Title: **Twilight Orbit** (renamed 2026-12-20; replaces the v0.3 DEFAULT "Dungeon Orbit"); project folder slug stays `dungeon-orbit`; proposed Android package id `com.fikranakbar.twilightorbit`
 
 ## 2. Core loop
 - Loop sentence: Drag one thumb to kite the horde through the 2880x2880 courtyard -> auto-fired bolts and orbiting blades kill chasers -> kills drop XP gems that magnet in -> level up and pick 1 of 3 upgrades -> detour to the treasure chest / mana shrine when the edge arrows point there -> survive 3:00.
@@ -56,12 +58,15 @@ Decisions marked `DEFAULT` were taken without a user answer and can be overridde
 - Y-sorting: `Main/YSortWorld` (`y_sort_enabled = true`) holds pillars, player, enemies, landmarks and tall props; floor/walls/decals stay in `Arena` (z -10..-4); `Projectiles` and `Gems` sit above `YSortWorld` so combat stays readable. Every tall sprite is anchored at its feet/plinth base (origin y = ground contact).
 
 ## 5. Game states
-- States: Boot -> Play -> (Pause | LevelUp) -> GameOver | Win -> Retry (reload scene).
+- States (v1.0): `enum State { MENU, PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }`.
 - Transitions:
-  - Boot -> Play on scene ready (no menu in v0.3).
-  - Play -> Pause: pause button, Esc, Android back button (`NOTIFICATION_WM_GO_BACK_REQUEST`, `quit_on_go_back=false`), window focus loss, `NOTIFICATION_APPLICATION_PAUSED`; Pause -> Play via Resume button (back button also resumes).
+  - **Boot -> Menu** on scene ready (normal launch, no harness flags): tree NOT paused, live diorama animates, spawner off, run timer frozen, player parked at the Rune Plaza in idle + 3 showcase orbit blades + OrbitRing (`player.set_menu_showcase(true)`), camera offset (0, 35), gameplay HUD hidden, MenuLayer visible.
+  - **Menu -> Play** (PLAY tapped): 0.20 s fade of the menu layer, camera offset -> 0, showcase off (showcase blades cleared, normal loadout restored), gameplay HUD shown, `State.PLAY`.
+  - Play -> Pause: pause button, Esc, Android back button (`NOTIFICATION_WM_GO_BACK_REQUEST`, `quit_on_go_back=false`), window focus loss, `NOTIFICATION_APPLICATION_PAUSED`; Pause -> Play via RESUME (back button also resumes); Pause -> Menu (MAIN MENU button, reload scene); Pause -> Retry (reload scene with `auto_start_play` -> straight into PLAY).
   - Play -> LevelUp: XP threshold or chest opened; tree paused while 3 cards show; resumes after a pick (XP overflow can re-trigger next frame).
-  - Play -> GameOver at HP <= 0; Play -> Win at 180 s; both -> Retry reloads the scene.
+  - Play -> GameOver at HP <= 0; Play -> Win at 180 s; both record the run through `save_data.record_run` (skipped in harness modes) and offer RETRY (straight to PLAY) or MAIN MENU. Back button on GameOver/Win -> Menu.
+  - Menu + back button: close the Guide modal if open, else quit the app.
+  - Harness modes (`--autoplay`, `--selftest`, `--shot=`, `--shotlevelup=`, `--noinput`, `--dbg`) boot straight into PLAY so the old gates are unchanged; `--shotmenu=` is the only mode that stays in MENU.
 
 ## 6. Asset list
 Twilight Storybook v2 contract (GDD v0.6): 2x retina PNG, Linear filter, full RGBA, horizontal strip (`hframes`). "world px" = displayed size at the row's scale (default 0.5). status: `ready` = PNG in `assets/` and wired; `staged` = copied but not wired; `todo` = not made. Source pack: `art/twilight_v2/` (raw sheets + `extract_v2.py` + `manifest.json`), staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`.
@@ -101,8 +106,15 @@ Twilight Storybook v2 contract (GDD v0.6): 2x retina PNG, Linear filter, full RG
 | ui_btn_pause | assets/ui/ui_btn_pause.png | sprite | 96x96 | 96x96 (HUD) | 1 | static | ready | stone pause button, 96 px tap target |
 | ui_joystick_base | assets/ui/ui_joystick_base.png | sprite | TBD (HD 2x retina) | 220 px HUD | 1 | - | todo | joystick stays code-drawn for now |
 | ui_joystick_knob | assets/ui/ui_joystick_knob.png | sprite | TBD | 88 px HUD | 1 | - | todo | |
-| ui_card_bg | assets/ui/ui_card_bg.png | 9-slice | TBD | 640x200 HUD | 1 | - | todo | upgrade cards stay default Button styling |
-| ui_hp_bar | assets/ui/ui_hp_bar.png | 9-slice | TBD | 76x16 HUD | 1 | - | todo | |
+| ui_logo_twilight_orbit | assets/ui/ui_logo_twilight_orbit.png | sprite | 640x240 | drawn 560 px wide on the menu | 1 | sine float ±5 px @2.2 Hz | ready | title logo + rune ring, aspect kept, holes cleared (v1.0) |
+| ui_btn_primary | assets/ui/ui_btn_primary.png | 9-slice button texture | 440x120 | PLAY 440x120, RETRY 420x112 | 1 | press scale pulse | ready | gold storybook CTA, blank (label in code) |
+| ui_card_bg | assets/ui/ui_card_bg.png | 9-slice | 640x200 | upgrade cards vw-80 x 200; guide modal 620x740 | 1 | static | ready | dark slate carved card; 9-slice margins L/R 64, T/B 56 |
+| ui_btn_secondary | assets/ui/ui_btn_secondary.png | 9-slice button texture | 340x104 | RETRY / MAIN MENU / GOT IT 340x104 | 1 | static | ready | slate stone button, blank |
+| ui_btn_sound_on | assets/ui/ui_btn_sound_on.png | sprite | 96x96 | 96x96 (menu + pause) | 1 | static | ready | sound ON toggle (sfx_muted = false) |
+| ui_btn_sound_off | assets/ui/ui_btn_sound_off.png | sprite | 96x96 | 96x96 (menu + pause) | 1 | static | ready | sound OFF toggle (sfx_muted = true) |
+| ui_btn_guide | assets/ui/ui_btn_guide.png | sprite | 96x96 | 96x96 (menu) | 1 | static | ready | opens the HOW TO PLAY modal |
+| ui_icon_trophy | assets/ui/ui_icon_trophy.png | sprite | 64x64 | 34 px in the Best pill | 1 | static | ready | best-time record icon |
+| ui_hp_bar | assets/ui/ui_hp_bar.png | 9-slice | TBD | 76x16 HUD | 1 | - | todo | HP bars still code-drawn |
 | sfx_shoot | assets/audio/sfx/sfx_shoot.wav | sfx | - | - | - | - | todo | WAV 44.1k/16-bit/mono |
 | sfx_hit | assets/audio/sfx/sfx_hit.wav | sfx | - | - | - | - | todo | |
 | sfx_orb_hit | assets/audio/sfx/sfx_orb_hit.wav | sfx | - | - | - | - | todo | |
@@ -146,8 +158,19 @@ XP: `xp_to_next(level) = 5 + 3 * (level - 1)` (L1->2: 5, 2->3: 8, ...). Run: 180
 Balance target: reach level 4-6 by 3:00 with typical play; standing still in the plaza must die before 0:45.
 
 ## 8. UI flow & screens
-- Play HUD (CanvasLayer, built in code): rounded XP bar 720x30 at safe_top (`#251D2B` 4 px outline, `#222938` track, `#68E6FF` fill, radius 12) with a bold "XP" label on the left edge, LV gem icon 42x42 + bold outlined "LV N" label, timer 46 px centre with 7 px `#251D2B` outline, kill skull icon 42x42 + bold outlined kill count, stone pause button 96x96 top-right (`ui_btn_pause.png`), subtle twilight vignette (alpha 0.22) behind the HUD, player HP bar 76x16 above the head, enemy HP bar 48x8 above the enemy once damaged, floating joystick (see section 3), off-screen landmark arrows (40 px icons clamped 44 px from side edges), level-up overlay (3 cards 640x200, title "LEVEL UP" or "TREASURE!" when opened by the chest), pause overlay, game-over and win overlays (420x120 button).
-- Screens: Play -> LevelUp (also from chest) -> Pause -> GameOver / Win. No main menu in v0.3.
+- **Main Menu — live diorama (`State.MENU`, v1.0)**: the real arena at the Rune Plaza stays alive behind the UI (no enemies, timer frozen); mage parked at (1440,1440) idle + 3 showcase orbit blades + additive OrbitRing (`player.set_menu_showcase(true)`); camera offset (0, 35); gameplay HUD hidden, `MenuLayer` visible. Layout (720x1280, safe-area aware, all tap targets >= 96 px):
+  - Logo `ui_logo_twilight_orbit.png` drawn 560 px wide, centred at `y = safe_top + 36`, sine float ±5 px (2.2 Hz).
+  - Middle (y 340..840): open clear view of the diorama (reserved for v1.1 character select).
+  - Best pill (centred, `y = vh - 380`, 420x96, `StyleBoxFlat` `#1B2230` @ 0.85 alpha, `#251D2B` 3 px border, radius 20): `ui_icon_trophy.png` 34 px + `BEST MM:SS` (`--:--` when 0), `ui_icon_skull.png` 34 px + best kills, and `★ N` wins when wins > 0.
+  - PLAY CTA (`y = vh - 295`, 440x120, `ui_btn_primary.png`, label 46 px, ink outline 8 px).
+  - Secondary row (`y = vh - 150`, 96x96 targets, gap 36): Sound toggle (`ui_btn_sound_on/off.png`, persists `sfx_muted`, mutes AudioServer bus 0) and Guide (`ui_btn_guide.png`).
+  - Guide modal: storybook card 620x740 (`ui_card_bg.png` 9-slice) over a 0.65 dim; "HOW TO PLAY" + 4 rows (Move / Auto-Attack / Landmarks / Goal: survive 3:00) + "GOT IT" 340x104 (`ui_btn_secondary.png`).
+- **Play HUD (CanvasLayer, built in code)**: rounded XP bar 720x30 at safe_top (`#251D2B` 4 px outline, `#222938` track, `#68E6FF` fill, radius 12) with a bold "XP" label on the left edge, LV gem icon 42x42 + bold outlined "LV N" label, timer 46 px centre with 7 px `#251D2B` outline, kill skull icon 42x42 + bold outlined kill count, stone pause button 96x96 top-right (`ui_btn_pause.png`), subtle twilight vignette (alpha 0.22) behind the HUD, player HP bar 76x16 above the head, enemy HP bar 48x8 above the enemy once damaged, floating joystick (see section 3), off-screen landmark arrows (40 px icons clamped 44 px from side edges).
+- **Level-up / TREASURE! overlay**: dim 0.78, title 56 px + subtitle, 3 stacked cards `(vw-80) x 200` drawn with `ui_card_bg.png` as a 9-slice `StyleBoxTexture` (margins L/R 64, T/B 56); each card = upgrade name 28 px bold + description 22 px + `Lv n/max` 20 px, ink-outlined `#251D2B`.
+- **Pause overlay**: "PAUSED" + stats; `RESUME` 440x120 (`ui_btn_primary.png`), `RETRY` and `MAIN MENU` 340x104 (`ui_btn_secondary.png`), Sound toggle 96x96.
+- **Game Over / Win overlays**: title + stats, golden `NEW BEST!` badge when `new_best_time` or `new_best_kills`, `RETRY` / `PLAY AGAIN` 420x112 (`ui_btn_primary.png`) + `MAIN MENU` 340x104 (`ui_btn_secondary.png`).
+- **Screens**: MainMenu -> Play -> LevelUp (also from chest) -> Pause -> GameOver / Win -> RETRY (straight to Play) or MAIN MENU.
+- **Local save (`scripts/save_data.gd` -> `user://save.cfg`)**: `[records] best_time` (<= 180), `best_kills`, `wins`; `[settings] sfx_muted` (applied to AudioServer bus 0 at boot). `record_run(time_s, kills, won)` returns `{new_best_time, new_best_kills}`; harness runs (`--autoplay`, `--selftest`, `--shot*`, `--noinput`) never write the file.
 
 ## 9. Juice list
 TBD (after G3) — planned: hit flash (in), damage flash on player (in), gem streak pitch, screen shake on hurt, level-up flash, chest glow, shrine orb pulse.
@@ -160,9 +183,10 @@ Rows `sfx_*` and `music_run` in section 6 (all todo).
 - Back button = pause/resume (`quit_on_go_back=false`), pause on focus loss and `NOTIFICATION_APPLICATION_PAUSED`.
 - Safe area: HUD top offset from `DisplayServer.get_display_safe_area()` minus window origin; joystick zone bottom 60%; all tap targets >= 96 px.
 - Icons: main 192x192, adaptive fg/bg 432x432 (key shape inside the 264 px centre circle).
-- Package id: `com.fikranakbar.dungeonorbit` (DEFAULT); keystore not created yet.
+- Package id: `com.fikranakbar.twilightorbit` (proposed in the v1.0 proposal; earlier DEFAULT was `com.fikranakbar.dungeonorbit`); keystore not created yet.
+- Back button in the menu: closes the Guide modal if open, else quits the app; in GameOver/Win it returns to the main menu.
 - Export templates Android, JDK 17, Android SDK not installed on this Mac yet -> Android spike right after G3.
 - Perf note for the wide arena: 60 enemies max, 120 gems max (merged), 1 floor draw call (repeating sprite) — replaces TileMapLayer for now; cull/reposition stragglers.
 
 ## 12. Out of scope / backlog
-Mini-boss / boss, infinte map, water/moat tiles, second chest, ricochet/split, enemy pathfinding (they slide on pillars), second character, pixel font, main menu, high-score persistence, TileMapLayer migration, audio, UI texture pass (joystick/card/hp-bar rows), meta-progression. (Braziers, pines, bushes, boulders, broken columns, flagstones, mushrooms, additive VFX and the 3 HUD icons moved INTO scope in v0.6.)
+Mini-boss / boss, infinte map, water/moat tiles, second chest, ricochet/split, enemy pathfinding (they slide on pillars), second character, pixel font, TileMapLayer migration, audio, UI texture pass (joystick/card/hp-bar rows), meta-progression. (Braziers, pines, bushes, boulders, broken columns, flagstones, mushrooms, additive VFX and the 3 HUD icons moved INTO scope in v0.6.)

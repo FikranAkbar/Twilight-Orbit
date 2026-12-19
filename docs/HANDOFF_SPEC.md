@@ -1,4 +1,4 @@
-# Handoff spec — rules for any other agent (Antigravity / Gemini) touching Dungeon Orbit
+# Handoff spec — rules for any other agent (Antigravity / Gemini) touching Twilight Orbit (folder `dungeon-orbit`)
 
 Written 2026-12-19 by the Hermes profile `godot` (DeepSeek build); v0.9 revision = **Rombak Total v2** (hand-drawn Twilight Storybook pack sliced from `art/twilight_v2/raw/*.jpg`, camera zoom 1.25, Y-sorted world + props, additive VFX, storybook HUD). v0.8 swapped the pack to Twilight Storybook Ruins (`art/twilight_storybook/`, zero-code drop-in). v0.7 made the asset contract pack-based (style-agnostic) and fixed the working split: Antigravity = ideas + asset generation, Hermes = build-lane integration. v0.6 adopted the HD 2D Illustrated contract (now a reference pack, kept in `art/hd2d/`).
 The Godot project at `~/Projects/games/dungeon-orbit/` is the single source of truth. State after Rombak Total v2:
@@ -23,9 +23,10 @@ Code changes to `scripts/**` / `scenes/**` only happen after the mechanic is wri
 
 - Engine: **Godot 4.7.2 stable**, `gl_compatibility`, **`textures/canvas_textures/default_texture_filter=1` (Linear — 2x retina art at scale 0.5; explicit key under `[rendering]`, do NOT set it to Nearest)**, `emulate_touch_from_mouse=true`, `quit_on_go_back=false`. Do not edit `project.godot` (only Hermes does, on an approved contract change).
 - Orientation / viewport: **portrait 720x1280**, stretch `canvas_items` / `expand` / `fractional`. One orientation only.
+- Title / identity: **Twilight Orbit** (`application/config/name`, renamed 2026-12-20 from the v0.3 DEFAULT); project folder slug **`dungeon-orbit`** stays; proposed Android package id `com.fikranakbar.twilightorbit`; local save `user://save.cfg` via `scripts/save_data.gd` (`best_time`, `best_kills`, `wins`, `sfx_muted`).
 - World: **2880x2880 world px**, outer wall **48 px** thick (playable 48..2832), **Camera2D zoom 1.25** -> visible 576x1024. Layout in `scripts/world_layout.gd` (plaza 1440,1440; 8 pillars; chest 520,2200; shrine 2180,640).
 - Art contract (pack-based, current pack = Twilight Storybook v2): **2x retina PNGs** in world space at `scale = 0.5` by default (per-row scales 0.45-0.65 for props/items/VFX are listed in GDD §6 and `art/twilight_v2/manifest.json`), full 32-bit RGBA with smooth alpha edges, **no colour cap**, horizontal strip layout (`hframes`), **Linear filter**.
-- Sources/generators live in `art/twilight_v2/`: `raw/*.jpg` (6 hand-drawn sheets), `extract_v2.py` (slicer + white/black cutout + seamless tile pass), `manifest.json` (30 assets), staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`; `assets/**/*.png` are build copies. Previous packs `art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/` are kept for reference only and are not referenced by any scene.
+- Sources/generators live in `art/twilight_v2/`: `raw/*.jpg` (6 hand-drawn sheets), `extract_v2.py` (slicer + white/black cutout + seamless tile pass), `extract_ui.py` (8 UI/logo PNGs from `raw/sheet_main_menu_ui.jpg`), `manifest.json` (38 assets), staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`; `assets/**/*.png` are build copies. Previous packs `art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/` are kept for reference only and are not referenced by any scene.
 - Balance numbers live **only** in `scripts/balance.gd` and must match `docs/GDD.md` section 7 (change the GDD first).
 - Upgrades: 9 ids in `scripts/upgrades.gd` — `damage_up, fire_rate_up, multi_shot, pierce, orbit_blade, orbit_damage, move_speed, max_hp, magnet`. A new upgrade = new GDD section 7 row first.
 - Folder layout is fixed; no parallel folders, no renamed files, no second `project.godot`.
@@ -66,7 +67,7 @@ radius or fps changes versus the current pack, say so in the manifest notes (Her
 7. Animation code when `fps`/`motion` changed: player idle/run swap + flip_h + lean + breathing, enemy loop fps + flip_h + tilt + 0.10 s hit squash, projectile flicker frame, orbit blade spin, gem hover — all keyed off `balance.gd` / manifest numbers.
 8. Verify: section 5 gate (`verify.sh`, `--selftest`, `--autoplay`, screenshots 720x1280), refresh `docs/progress.html` + `docs/CHANGELOG.md` + `docs/BACKLOG.md`, report outputs.
 
-### 3.2 Current pack: Twilight Storybook v2 (`art/twilight_v2/`, 2x retina, `screen_filter linear`, 30 PNGs)
+### 3.2 Current pack: Twilight Storybook v2 (`art/twilight_v2/`, 2x retina, `screen_filter linear`, 38 PNGs)
 
 Sliced from 6 hand-drawn sheets (`art/twilight_v2/raw/*.jpg`) by `art/twilight_v2/extract_v2.py`; `art/twilight_v2/manifest.json` is the
 per-file source of truth (frame px, frames, sheet px, fps, motion, seamless, world_px, notes). Full row table = `docs/GDD.md` §6.
@@ -81,7 +82,7 @@ Reference art: `art/reference/storybook_twilight_mockup.jpg`; proposal: `docs/pr
 | props | `prop_pine_tree` 260x320, `prop_bush` 200x180, `prop_broken_column` 160x220, `prop_boulder` 200x160, `prop_brazier` 140x200, `prop_flagstones` 240x160, `prop_mushrooms` 140x120 | tall props y-sorted, flagstones/mushrooms are decals |
 | tiles | `tile_floor` 1024x1024 (512 world px, 4-way seamless), `tile_wall` 256x144 (128x72 world px, horizontal seamless, grass lip on top) | tiles are opaque (wall has transparent above the grass lip) |
 | vfx | `projectile_bolt` 128x220 (drawn pointing UP), `orbit_ring` 480x480, `glow_gold` 256x256, `glow_cyan` 256x256 | RGB on black, rendered with `CanvasItemMaterial` `BLEND_MODE_ADD` |
-| ui | `ui_icon_gem` 96x96, `ui_icon_skull` 96x96, `ui_btn_pause` 96x96 | HUD draws them at 42 / 42 / 96 px |
+| ui | `ui_icon_gem` 96x96, `ui_icon_skull` 96x96, `ui_btn_pause` 96x96, `ui_logo_twilight_orbit` 640x240, `ui_btn_primary` 440x120, `ui_btn_secondary` 340x104, `ui_card_bg` 640x200, `ui_btn_sound_on` 96x96, `ui_btn_sound_off` 96x96, `ui_btn_guide` 96x96, `ui_icon_trophy` 64x64 | HUD draws the 3 icons at 42 / 42 / 96 px; menu draws the logo 560 px wide, trophy 34 px; buttons drawn at their native px (primary 440x120 / 420x112, secondary 340x104); `ui_card_bg` is a 9-slice `StyleBoxTexture` with margins L/R 64, T/B 56 |
 | items | `orbit_blade` 128x128, `xp_gem` 72x96, `xp_gem_cyan` 72x96, `indicator_chest` 96x96, `indicator_shrine` 96x96, `shadow_soft` 128x64 | blade hub hole is transparent; indicators drawn at 40 px on the HUD |
 
 Style pillars for new art (from `docs/proposals/art_pack_twilight_storybook.md` + `docs/proposals/art_direction_hd2d_overhaul.md`): hand-drawn
@@ -100,7 +101,7 @@ Forbidden asset moves: opaque or solid-colour background, jagged/aliased edges, 
 sheet layouts (must be a single horizontal strip with `hframes`), filenames with uppercase or spaces, baking text into sprites (use `Label`),
 changing a row's frame size or frame count without updating GDD section 6 + the scene `hframes`.
 
-Not made yet (rows exist in GDD section 6, all `todo`): `ui_joystick_base.png`, `ui_joystick_knob.png`, `ui_card_bg.png`, `ui_hp_bar.png` — 8 `sfx_*.wav` (44.1 kHz/16-bit/mono) + `music_run.ogg`.
+Not made yet (rows exist in GDD section 6, all `todo`): `ui_joystick_base.png`, `ui_joystick_knob.png`, `ui_hp_bar.png` — 8 `sfx_*.wav` (44.1 kHz/16-bit/mono) + `music_run.ogg`.
 Previous packs (`art/twilight_storybook/` Twilight Storybook Ruins, `art/hd2d/` HD 2D Illustrated, `art/placeholder/` 16 px pixel placeholders) are superseded, kept for reference only, not referenced by scenes.
 
 ## 4. Code & scene contract (only for changes Hermes approved after a GDD update)
@@ -122,16 +123,16 @@ Node names / paths that scripts depend on — never rename:
 Groups: `enemies` (each enemy), `gems` (each XP gem), `solids` (wall bodies + pillars).
 Collision layers: player body layer 1 mask 4; enemies layer 2 mask 4; walls/pillars layer 4 mask 0; projectile Area2D layer 0 mask 6 (enemy 2 | solid 4); orbit blade Area2D layer 0 mask 2.
 
-Signals: `player.died`; `enemy.died(pos, xp)`; `xp_gem.collected(amount)`; `landmark.used(kind)`; `hud.move_changed(vec)`, `hud.pause_pressed`, `hud.resume_pressed`, `hud.retry_pressed`, `hud.upgrade_chosen(id)`; `TouchJoystick.moved(vec)`.
-HUD API used by main: `set_time(t)`, `set_kills(n)`, `set_level(l)`, `set_xp(ratio)`, `set_indicators(targets, cam_center, cam_zoom)`, `show_upgrade(options, title = "LEVEL UP" | "TREASURE!")`, `show_pause(t,k,l)`, `show_game_over(t,k,l)`, `show_win(t,k,l)`, `hide_overlay()`.
-Main states: `enum State { PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }`; tree is paused with `get_tree().paused = true` for PAUSED/LEVELUP/GAMEOVER/WIN.
+Signals: `player.died`; `enemy.died(pos, xp)`; `xp_gem.collected(amount)`; `landmark.used(kind)`; `hud.move_changed(vec)`, `hud.pause_pressed`, `hud.resume_pressed`, `hud.retry_pressed`, `hud.menu_pressed`, `hud.play_pressed`, `hud.sound_toggled(muted)`, `hud.upgrade_chosen(id)`; `TouchJoystick.moved(vec)`.
+HUD API used by main: `set_time(t)`, `set_kills(n)`, `set_level(l)`, `set_xp(ratio)`, `set_indicators(targets, cam_center, cam_zoom)`, `show_menu(records, muted)` (records = `{best_time, best_kills, wins}`), `hide_menu()`, `show_gameplay_hud(on)` (top bar + joystick + indicator + pause button), `is_guide_open()`, `close_guide() -> bool`, `show_upgrade(options, title = "LEVEL UP" | "TREASURE!")`, `show_pause(t, k, l, muted)`, `show_game_over(t, k, l, new_best)`, `show_win(t, k, l, new_best)`, `hide_overlay()`.
+Main states: `enum State { MENU, PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }` (MENU = 0); tree is paused with `get_tree().paused = true` for PAUSED/LEVELUP/GAMEOVER/WIN only — MENU runs unpaused so the diorama animates. Boot: MENU by default, PLAY when any harness flag is present. `player.set_menu_showcase(true|false)` parks the mage at the plaza with 3 showcase blades + OrbitRing and disables input/auto-fire. RETRY reloads with `get_tree().set_meta("auto_start_play", true)`; MAIN MENU reloads without it; `scripts/save_data.gd` (static helper, `user://save.cfg`) holds records/settings and never writes in harness runs.
 Pause rule: `main` and `HUD` (and the joystick/overlay inside it) stay `PROCESS_MODE_ALWAYS`; gameplay containers/instances are `PROCESS_MODE_PAUSABLE` (children of an ALWAYS node inherit ALWAYS, so this must be set explicitly).
 
 GDScript conventions in this project: tabs, typed where it does not fight dynamic property access (`var p = Scene.instantiate()` untyped,
 `body.call("take_damage", d)`, `player.call("heal", n)`); `@onready` node refs; `preload` constants at the top; `snake_case.gd`
 matching the node; InputMap actions (`move_left/move_right/move_up/move_down/pause`) are added at runtime in `main._setup_input()` — do not
 add them to `project.godot`.
-Harness flags in `main.gd` (args after `--`): `--autoplay`, `--selftest`, `--dbg`, `--shot=<png> --shottime=<s>`, `--shotlevelup=<png>`. They must keep working.
+Harness flags in `main.gd` (args after `--`): `--autoplay`, `--selftest`, `--dbg`, `--shot=<png> --shottime=<s>`, `--shotlevelup=<png>`, **`--shotmenu=<png>`** (boots in MENU, waits 0.8 s, saves the screenshot, quits), `--noinput` (plain PLAY start). Every flag except `--shotmenu=` boots straight into PLAY. They must keep working.
 
 ## 5. Verification gate — nothing counts as done without these outputs
 
@@ -140,39 +141,41 @@ Run from anywhere, `G=/Applications/Godot.app/Contents/MacOS/Godot`, `P=~/Projec
 | Check | Command | Pass |
 |---|---|---|
 | import + parse + 5 s headless run | `bash ~/.hermes/profiles/godot/skills/game-dev/godot-2d-android/scripts/verify.sh ~/Projects/games/dungeon-orbit 300` | every script `ok`, `ALL OK`, no `SCRIPT ERROR` / `Parse Error` / `ERROR:` lines |
-| pause/resume/win state machine | `$G --headless --path $P --quit-after 900 -- --selftest` | `pause_held=true`, `resumed_ok=true`, `win overlay state=4` |
+| menu->play + pause/resume/win state machine | `$G --headless --path $P --quit-after 900 -- --selftest` | `menu_play_ok=true`, `pause_held=true`, `resumed_ok=true`, `win overlay state=5` (selftest also checks MENU boots unpaused, menu layer visible, `guide_ok=true` for open/close of the HOW TO PLAY modal, `sound_toggle_ok=true`, PLAY -> PLAY with showcase cleared; MAIN MENU -> MENU is the plain reload path covered by `--shotmenu`/manual runs) |
 | full-run bot (about 3 min, real time; quits itself at win / game over) | `$G --headless --path $P --quit-after 40000 -- --autoplay` | `greybox: win time=180.0 ...` or a `game over` line, 0 ERROR lines |
 | no-input run (stands still) | `$G --headless --path $P --quit-after 30000` | `greybox: game over ...` before 0:45 game time |
 | gameplay screenshot | `$G --path $P --resolution 720x1280 -- --autoplay --shot=/ABS/file.png --shottime=12` | `err=0 size=(720, 1280)`, file read via vision and looks crisp |
-| level-up screenshot | `$G --path $P --resolution 720x1280 -- --autoplay --shotlevelup=/ABS/file.png` | same |
+| level-up / cards screenshot | `$G --path $P --resolution 720x1280 -- --autoplay --shotlevelup=/ABS/file.png` | same |
+| main menu screenshot | `$G --path $P --resolution 720x1280 -- --shotmenu=/ABS/menu.png` | same; read via vision against `art/reference/twilight_orbit_menu_mockup.jpg` |
 | asset pack check | `sips -g pixelWidth -g pixelHeight -g hasAlpha assets/<dir>/<id>.png` | equals `sheet_w x sheet_h` in `art/twilight_v2/manifest.json`, `hasAlpha: yes` |
 
 Godot exits 0 even when a script throws — read the OUTPUT, never the exit code alone.
 `--check-only` also exits 0 on parse errors. Headless cannot render screenshots (windowed run only).
 macOS has no `timeout` binary. `--quit-after` counts frames and headless is not throttled (about 220 fps): use 40000 for the 180 s run.
 
-## 6. Status snapshot (2026-12-19, Rombak Total v2 applied)
+## 6. Status snapshot (2026-12-20, v1.0 wrapper applied)
 
-30 PNGs sliced from the 6 hand-drawn sheets by `art/twilight_v2/extract_v2.py` (21 sprites, 2 tiles, 3 UI, 4 VFX) and copied into
-`assets/{sprites,tiles,ui,vfx}/`; `assets/sprites/projectile_bolt.png` moved to `assets/vfx/`. Camera zoom 1.25, `SPAWN_MIN_DIST` 340,
-`REPOSITION_DIST` 1250, `ORBIT_RADIUS` 155, `BOLT_RANGE` 620; `Main/YSortWorld` holds pillars/player/enemies/landmarks/props; `arena.gd`
-builds the painted floor (512 world px tile), 4 cliff bands (128x72 world px, 24 px overhang, side bands rotated +-90 deg), plaza + glow,
-flagstone/mushroom decals, 30 perimeter pines/bushes, 5 braziers, 5 broken columns, 4 boulders, 12 scattered boulders + 14 bushes
-(fixed seed 20261219, zero extra colliders); additive VFX: bolt, orbit ring, glow_gold/glow_cyan halos, HUD vignette; storybook HUD with
-`ui_icon_gem` / `ui_icon_skull` / `ui_btn_pause`; chest-opened overlay title "TREASURE!". Verified: see section 5 outputs in `docs/CHANGELOG.md` v0.8.
+Title **Twilight Orbit** (`project.godot` `config/name`, docs, README; folder slug unchanged). 8 new UI PNGs sliced from
+`art/twilight_v2/raw/sheet_main_menu_ui.jpg` by `art/twilight_v2/extract_ui.py` and copied to `assets/ui/` (38 assets in
+`art/twilight_v2/manifest.json`: 21 sprites, 2 tiles, 11 UI, 4 VFX). `scripts/save_data.gd` added (`user://save.cfg`: best_time,
+best_kills, wins, sfx_muted). `main.gd`: `State.MENU` first, boot into the live diorama (spawner/timer off, camera offset (0,35),
+`player.set_menu_showcase(true)` = 3 showcase blades + OrbitRing), PLAY 0.20 s fade, RETRY via `auto_start_play` meta, MAIN MENU via
+reload, back button per state, `--shotmenu=`, `--noinput`, `record_run` gated by harness. `hud.gd`: MenuLayer (logo 560 px sine float,
+Best pill, PLAY 440x120, 96x96 sound toggle + guide, HOW TO PLAY modal), storybook pause/end overlays (`ui_btn_primary`/`ui_btn_secondary`
++ sound toggle + MAIN MENU + NEW BEST badge), upgrade cards on `ui_card_bg` 9-slice (`StyleBoxTexture`, margins 64/56), gameplay HUD
+hidden while in MENU. Verified: see section 5 outputs in `docs/CHANGELOG.md` v1.0.
 
 Still open:
-1. G3 (fun verdict) — the user has not played the greybox yet.
-2. Android export not set up: export templates, JDK 17, Android SDK are missing -> Android spike right after G3.
-3. Layout has 1 chest (overview map shows 2).
-4. UI textures still todo: `ui_joystick_base`, `ui_joystick_knob`, `ui_card_bg`, `ui_hp_bar` (cards are default Buttons, joystick is code-drawn).
-5. Audio: 8 SFX + 1 music loop todo.
-6. Optional polish: death particle bursts, muzzle flash, 3-card overlay restyle, tile_floor pink patches repeat every 512 world px (subtle).
+1. Android export not set up: export templates 4.7.2, JDK 17, Android SDK missing -> S12 (package id `com.fikranakbar.twilightorbit`).
+2. Audio: 8 SFX + 1 music loop todo (sound toggle already persists `sfx_muted` and mutes AudioServer bus 0).
+3. UI textures todo: `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` (joystick code-drawn, HP bars code-drawn).
+4. Layout has 1 chest (overview map shows 2); tile_floor pink patches repeat every 512 world px (subtle).
+5. Optional polish from the proposals: death particle bursts, muzzle flash, character select arrows `< >` in the menu (v1.1), ranged enemy, exotic weapons (parked in `docs/proposals/main_menu_and_rebrand_twilight_orbit.md` §7).
 
 ## 7. Copy-paste prompt for Antigravity (Indonesian)
 
 ```
-Kamu bekerja di project Godot 4.7.2 "Dungeon Orbit" di ~/Projects/games/dungeon-orbit yang sudah dibangun dan diverifikasi
+Kamu bekerja di project Godot 4.7.2 "Twilight Orbit" di ~/Projects/games/dungeon-orbit yang sudah dibangun dan diverifikasi
 oleh Hermes. SEBELUM menyentuh apa pun, baca docs/HANDOFF_SPEC.md, docs/GDD.md, docs/CONCEPT.md, docs/BACKLOG.md.
 
 Aturan keras:

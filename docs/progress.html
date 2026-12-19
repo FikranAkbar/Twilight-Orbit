@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dungeon Orbit — progress board (v0.8)</title>
+<title>Twilight Orbit — progress board (v1.0)</title>
 <style>
   :root{--bg:#0b0d10;--ink:#e8eef5;--muted:#8b9aab;--line:#1e2833;--card:#101821;--ok:#57d76b;--acc:#6fe3ff;--warn:#ffd166}
   *{box-sizing:border-box}
@@ -15,7 +15,7 @@
   .b{font-size:12px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);background:var(--card)}
   .b.ok{color:var(--ok);border-color:#234b2d}
   .b.warn{color:var(--warn);border-color:#4d4020}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
   figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
   figure img{display:block;width:100%;height:auto}
   figcaption{padding:8px 10px;font-size:12px;color:var(--muted)}
@@ -31,33 +31,37 @@
 </style>
 </head>
 <body>
-<h1>Dungeon Orbit — progress board</h1>
-<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 (visible 576x1024) · Y-sort world + props · Twilight Storybook v2 hand-drawn (30 PNG, 2x retina, Linear) · status v0.8, 19 Des 2026</p>
+<h1>Twilight Orbit — progress board</h1>
+<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 · arena luas + Twilight Storybook v2 (2x retina, scale 0.5, Linear) · <b>v1.0 wrapper</b>, 20 Des 2026 · repo <code>FikranAkbar/Twilight-Orbit</code> (folder <code>dungeon-orbit</code>)</p>
 <div class="badges">
-  <span class="b ok">verify.sh ALL OK (17 .gd)</span>
-  <span class="b ok">--selftest green</span>
-  <span class="b ok">--autoplay win 180.0 s · 409 kill · lv 21</span>
-  <span class="b ok">no-input mati 30.5 s (&lt; 0:45)</span>
-  <span class="b ok">30 PNG v2 ter-slice + ter-wire</span>
-  <span class="b warn">G3 (kamu main sendiri) belum</span>
-  <span class="b warn">S3 Android export belum (templates/JDK/SDK)</span>
+  <span class="b ok">verify.sh ALL OK (18 .gd)</span>
+  <span class="b ok">--selftest: menu_ok · menu_play_ok · pause_held · resumed_ok · win_overlay state=5</span>
+  <span class="b ok">--autoplay win 180.0 s · 409 kill · lv 21 · 0 error</span>
+  <span class="b ok">--shotmenu / --shotlevelup / --shot 720x1280</span>
+  <span class="b ok">G3: user main v0.8 → seru</span>
+  <span class="b warn">Android export (templates/JDK/SDK) belum</span>
+  <span class="b warn">Audio + ui_joystick / ui_hp_bar belum</span>
 </div>
 
-<h2>Lihat game-nya sekarang</h2>
+<h2>Baru di v1.0 (rebrand + Live Diorama Main Menu + Local Save + Storybook UI)</h2>
 <ul>
-  <li>Di editor yang terbuka: tekan <b>F5</b> (▶ kanan atas). Kanvas 2D <code>main.tscn</code> kosong itu normal — lantai, tebing, dekal, pilar, prop, player, HUD dibuat kode saat <code>_ready</code>.</li>
-  <li>Saat jalan, dock Scene → tab <b>Remote</b> untuk lihat tree runtime (Arena &gt; Floor, Wall0..3 + WallVis0..3, Plaza, dekal; YSortWorld &gt; Pillar0..7, prop, Player, musuh, Landmark; Projectiles, Gems, HUD).</li>
-  <li>Tanpa editor: <code>/Applications/Godot.app/Contents/MacOS/Godot --path ~/Projects/games/dungeon-orbit --resolution 720x1280</code></li>
-  <li>Kontrol: drag mouse di 60% bawah layar = joystick, WASD/panah, Esc pause. HP/damage: auto-aim + auto-fire.</li>
+  <li><b>Rebrand</b>: judul <b>Twilight Orbit</b> (<code>project.godot</code> <code>config/name</code>, GDD, CONCEPT, HANDOFF_SPEC, BACKLOG, README, papan ini). Folder proyek tetap <code>dungeon-orbit</code>.</li>
+  <li><b>State.MENU</b>: arena asli di Rune Plaza tetap hidup (tanpa musuh, timer beku); mage parkir di (1440,1440) idle + 3 showcase orbit blade + OrbitRing; kamera offset (0,35); HUD gameplay disembunyikan. PLAY → fade 0.20 s → PLAY state.</li>
+  <li><b>Menu UI</b>: logo 640x240 (digambar 560 px, float ±5 px), Best pill (trophy + BEST MM:SS + skull + best kills + WINS), PLAY 440x120, tombol suara 96x96 + Guide 96x96, modal HOW TO PLAY (kartu 9-slice 620x740 + GOT IT).</li>
+  <li><b>Save lokal</b>: <code>scripts/save_data.gd</code> → <code>user://save.cfg</code>: best_time, best_kills, wins, sfx_muted (mute bus 0). Harness tidak pernah menulis file.</li>
+  <li><b>UI kit</b>: 8 PNG hasil <code>art/twilight_v2/extract_ui.py</code> dari <code>raw/sheet_main_menu_ui.jpg</code> → <code>assets/ui/</code>: logo, btn_primary, btn_secondary, card_bg (9-slice 64/56), sound_on, sound_off, guide, trophy.</li>
+  <li><b>Overlay</b>: kartu upgrade pakai <code>ui_card_bg</code> (name + desc + Lv n/max), Pause = RESUME + RETRY + MAIN MENU + suara, End = NEW BEST! badge + RETRY/PLAY AGAIN + MAIN MENU; RETRY reload dengan meta <code>auto_start_play</code>; back button per state.</li>
+  <li><b>Harness</b>: semua flag lama jalan (boot langsung PLAY), baru <code>--shotmenu=</code> (boot MENU) dan <code>--noinput</code>; selftest menguji MENU → PLAY.</li>
 </ul>
 
-<h2>Screenshot terakhir (720x1280, Twilight Storybook v2)</h2>
+<h2>Screenshot v1.0 (720x1280)</h2>
 <div class="grid">
-  <figure><img src="mockups/twilight_v2_gameplay.png" alt="gameplay"><figcaption><b>twilight_v2_gameplay.png</b> — t=18 s: kamera dekat (mage ~13% tinggi layar), plaza rune + glow cyan, 3 slime, bolt, boulder, bush, HUD storybook (XP bar, gem LV, skull, pause batu)</figcaption></figure>
-  <figure><img src="mockups/twilight_v2_late.png" alt="late"><figcaption><b>twilight_v2_late.png</b> — t=75 s: orbit ring cyan + chakram, slime/imp/skeleton, gem emerald + cyan, brazier, XP bar penuh, LV 6, 63 kill</figcaption></figure>
-  <figure><img src="mockups/twilight_v2_corner.png" alt="corner"><figcaption><b>twilight_v2_corner.png</b> — sudut kiri-atas dunia: pita tebing atas + kiri (bibir rumput di sisi luar), pinus/bush, 2 obelisk + flagstone + glow, kolom pecah, boulder, brazier, panah chest</figcaption></figure>
-  <figure><img src="mockups/twilight_v2_levelup.png" alt="treasure"><figcaption><b>twilight_v2_levelup.png</b> — overlay dari chest: judul "TREASURE!" / "Free upgrade - tap one card", 3 kartu</figcaption></figure>
-  <figure><img src="../art/reference/storybook_twilight_mockup.jpg" alt="mockup"><figcaption><b>storybook_twilight_mockup.jpg</b> — acuan arah visual (art/reference/)</figcaption></figure>
+  <figure><img src="mockups/twilight_orbit_menu.png" alt="menu"><figcaption><b>twilight_orbit_menu.png</b> — main menu live diorama (--shotmenu)</figcaption></figure>
+  <figure><img src="../art/reference/twilight_orbit_menu_mockup.jpg" alt="mockup"><figcaption><b>twilight_orbit_menu_mockup.jpg</b> — mockup Antigravity (referensi)</figcaption></figure>
+  <figure><img src="mockups/twilight_orbit_cards.png" alt="cards"><figcaption><b>twilight_orbit_cards.png</b> — overlay TREASURE! dengan kartu ui_card_bg</figcaption></figure>
+  <figure><img src="mockups/twilight_orbit_gameplay.png" alt="gameplay"><figcaption><b>twilight_orbit_gameplay.png</b> — gameplay t=18 s (HUD, joystick, brazier)</figcaption></figure>
+  <figure><img src="mockups/twilight_v2_late.png" alt="late"><figcaption><b>twilight_v2_late.png</b> — run menengah (orbit ring, emerald/cyan gem)</figcaption></figure>
+  <figure><img src="mockups/twilight_v2_corner.png" alt="corner"><figcaption><b>twilight_v2_corner.png</b> — sudut dunia (cliff, pines, obelisk)</figcaption></figure>
 </div>
 
 <div class="cols">
@@ -65,30 +69,26 @@
     <h2>Sudah jadi</h2>
     <table>
       <tr><th>Bagian</th><th>Status</th></tr>
-      <tr><td>Loop: joystick, auto-fire, 3 musuh, XP gem + magnet, 9 upgrade, orbit blade, menang 3:00, game over, pause/back/focus-loss, retry</td><td>jalan</td></tr>
-      <tr><td>Arena 2880x2880: plaza rune, 8 pilar (collider), shrine (+30 HP/1.2 s), chest (upgrade gratis), spawn di luar kamera, reposition straggler, cap 120 gem merge</td><td>jalan</td></tr>
-      <tr><td>Kamera zoom 1.25 (576x1024 world px terlihat) + spawn 340 / reposition 1250 / orbit 155 / bolt 620</td><td>jalan</td></tr>
-      <tr><td>Y-sort world (<code>YSortWorld</code>): pilar, player, musuh, landmark, prop tinggi; dekal di Arena z -10..-4; Projectiles/Gems di atas</td><td>jalan</td></tr>
-      <tr><td>Dressing arena: lantai lukis 512 world px, 4 pita tebing 128x72 (overhang 24 px), 30 pinus/bush perimeter, 5 brazier + glow, 5 kolom pecah, 4 boulder, 12 boulder + 14 bush seeded (seed 20261219), 25 jamur, flagstone di bawah semua landmark</td><td>jalan</td></tr>
-      <tr><td>VFX additive: bolt, orbit ring 310 px, glow_gold/glow_cyan (chest, shrine, plaza, brazier, obelisk), vignette HUD 0.22</td><td>jalan</td></tr>
-      <tr><td>HUD storybook: XP bar rounded + label "XP", ikon gem 42 px + LV, timer outline 7, ikon skull 42 px + kill, tombol pause batu 96 px, judul overlay chest "TREASURE!"</td><td>jalan</td></tr>
-      <tr><td>Aset Twilight Storybook v2: 30 PNG (21 sprite, 2 tile, 3 UI, 4 VFX) di-slice <code>art/twilight_v2/extract_v2.py</code> dari 6 sheet tangan + manifest</td><td>ter-wire</td></tr>
-      <tr><td>Animasi 60 fps: idle napas / run 4f@10 + hop bob + lean (strip Flow 880x260); slime squash/hop; imp hop arc/tilt; skeleton sway; hit punch 0.10 s; blade spin 11 rad/s; gem hover/glint; shadow_soft di player/musuh/pilar</td><td>jalan</td></tr>
-      <tr><td>Dokumen: GDD v0.6, CONCEPT, DECISIONS, BACKLOG, CHANGELOG v0.9, RUN.md, HANDOFF_SPEC v0.9 (kontrak Antigravity)</td><td>up-to-date</td></tr>
+      <tr><td>Loop: joystick, auto-fire bolt, orbit blade, 3 musuh, XP gem + magnet, 9 upgrade, menang 3:00, game over, pause, retry</td><td>jalan</td></tr>
+      <tr><td>Arena 2880x2880: plaza rune, 8 pilar, shrine (+30 HP/1.2 s), chest (upgrade gratis), spawn di luar kamera, cap 120 gem merge, props hias (pines, braziers, columns, boulders, mushrooms)</td><td>jalan</td></tr>
+      <tr><td>Panah tepi layar ke chest/shrine (badge 40 px)</td><td>jalan</td></tr>
+      <tr><td>Aset Twilight Storybook v2: 38 PNG di manifest (21 sprite, 2 tile, 11 UI, 4 VFX) + 7 raw sheet + 2 slicer</td><td>ter-wire</td></tr>
+      <tr><td>Main menu live diorama + guide modal + best pill + save lokal</td><td>jalan (v1.0)</td></tr>
+      <tr><td>Dokumen: GDD v0.7 (rebrand + §5 states + §8 UI), CONCEPT, DECISIONS, BACKLOG, CHANGELOG v1.0, RUN, HANDOFF_SPEC v1.0, README</td><td>up-to-date</td></tr>
     </table>
   </div>
   <div>
     <h2>Belum / berikutnya</h2>
     <ul>
-      <li><b>G3:</b> kamu main sendiri (F5) lalu jawab seru/tidak → tercatat di DECISIONS.</li>
-      <li><b>S3 Android:</b> export template 4.7.2 + JDK 17 + Android SDK → APK debug ke HP (belum ada di Mac ini).</li>
-      <li>UI: <code>ui_joystick_base</code>, <code>ui_joystick_knob</code>, <code>ui_card_bg</code>, <code>ui_hp_bar</code> (kartu upgrade masih Button default, joystick digambar kode).</li>
-      <li>Audio: 8 SFX WAV + 1 OGG.</li>
-      <li>Polish: partikel kematian, muzzle flash, restyle 3 kartu, patch pink <code>tile_floor</code> berulang tiap 512 world px (halus).</li>
-      <li>Deferred: mini-boss, chest kedua, air, peta infinite, pathfinding musuh, meta-progression.</li>
+      <li><b>Android export (S12)</b>: template 4.7.2 + JDK 17 + Android SDK → APK debug ke HP; package id <code>com.fikranakbar.twilightorbit</code>.</li>
+      <li><b>Audio</b>: 8 SFX WAV + 1 music loop OGG (toggle suara sudah tersimpan & mute bus 0).</li>
+      <li><b>UI sisa</b>: <code>ui_joystick_base</code>, <code>ui_joystick_knob</code>, <code>ui_hp_bar</code>.</li>
+      <li>Polandia: partikel kematian, muzzle flash, tile_floor patch 512 px berulang, chest kedua di map.</li>
+      <li>v1.1 (parkir): karakter kedua (panah &lt; &gt; di menu), ranged enemy, exotic weapons.</li>
     </ul>
-    <h2>Dokumen status</h2>
-    <p><code>docs/CHANGELOG.md</code> (riwayat + output verifikasi) · <code>docs/BACKLOG.md</code> (centang slice) · <code>docs/DECISIONS.md</code> (alasan keputusan) · <code>docs/GDD.md</code> v0.6 · <code>docs/RUN.md</code> (semua perintah) · <code>docs/HANDOFF_SPEC.md</code> (kontrak Antigravity)</p>
+    <h2>Cara lihat</h2>
+    <p>Editor: <b>F5</b> → sekarang mendarat di main menu (dulu langsung ke gameplay). CLI: <code>/Applications/Godot.app/Contents/MacOS/Godot --path ~/Projects/games/dungeon-orbit --resolution 720x1280</code>. Screenshot: <code>--shotmenu=</code>, <code>--autoplay --shotlevelup=</code>, <code>--autoplay --shot= --shottime=18</code>.</p>
+    <p>Dokumen: <code>docs/CHANGELOG.md</code> · <code>BACKLOG.md</code> · <code>DECISIONS.md</code> · <code>GDD.md</code> · <code>RUN.md</code> · <code>HANDOFF_SPEC.md</code> · <code>docs/proposals/</code>.</p>
   </div>
 </div>
 </body>

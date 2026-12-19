@@ -1,11 +1,11 @@
-# Backlog — Dungeon Orbit
+# Backlog — Twilight Orbit (folder `dungeon-orbit`)
 
 Slices of <= 1 sitting. Top = next. Mechanic changes go into docs/GDD.md before the code.
 
 - [x] S0 Docs (CONCEPT, GDD v0.3, DECISIONS) + first visual HTML mockup at 720x1280 + docs/HANDOFF_SPEC.md
 - [x] S1 Godot project + greybox loop: player move (joystick + debug keys), 1 enemy type spawning and chasing, auto-aim bolt, contact damage, HP, game over + retry — runs headless via verify.sh (verify.sh ALL OK, autoplay win 180.0 s, selftest pause/resume OK)
 - [x] S2a Expanded build re-verified headless: verify.sh ALL OK; --selftest ok; --autoplay `win time=180.0 kills=405 level=21`; shrine heal + chest upgrade screen exercised; no-input run dies at 33.4 s; screenshots expanded_start (both edge arrows), greybox_gameplay, greybox_levelup
-- [ ] S2b User plays the expanded greybox (Mac windowed or editor F5) and logs the G3 verdict in DECISIONS.md
+- [x] S2b G3 playtest: user played v0.8 (Rombak Total v2) and confirmed the core loop is fun (reported to Antigravity -> recorded in docs/proposals/main_menu_and_rebrand_twilight_orbit.md §1; written into DECISIONS.md with v1.0)
 - [ ] S3 Android spike: export templates 4.7.2 + JDK 17 + Android SDK + APK debug install on the phone (right after G3)
 - [ ] S4 Fill GDD §8-12 (UI flow, juice, audio, release notes, out of scope) from what the greybox taught
 - [x] S5 HD 2D env pass: tile_floor 256x256 (128 px world, 4-way seamless) + tile_wall 256x96 (48 px wall band) repeating sprites, landmark_plaza/pillar/chest/shrine HD; TileMapLayer migration remains deferred
@@ -16,8 +16,11 @@ Slices of <= 1 sitting. Top = next. Mechanic changes go into docs/GDD.md before 
 - [x] S7a Twilight Storybook Ruins pack migration (SOP §3.1): 17/17 PNGs swapped over the same ids/frame sizes/frames/fps (zero code change), `default_texture_filter=1` written explicitly, docs refreshed, gate re-run
 - [x] S7b Combat/Loot polish: additive projectile bolt, orbit ring VFX, glow_gold/glow_cyan halos on chest/shrine/plaza/braziers/obelisks, twilight vignette
 - [x] S7c Rombak Total v2 (SOP §3.1): 6 raw hand-drawn sheets sliced by `art/twilight_v2/extract_v2.py` into 30 PNGs + manifest, camera zoom 1.25, Y-sort world, arena dressing, storybook HUD, docs refreshed, gate re-run
-- [ ] S7d Remaining polish: death particle bursts, muzzle flash, 3-card overlay restyle (`ui_card_bg`), joystick textures (`ui_joystick_*`), hp-bar texture (`ui_hp_bar`)
-- [ ] S8 HUD + UI spine: `ui_joystick_base`, `ui_joystick_knob`, `ui_card_bg`, `ui_hp_bar` (the 3 icon rows are done in S7c)
+- [ ] S7d Remaining polish: death particle bursts, muzzle flash, joystick textures (`ui_joystick_*`), hp-bar texture (`ui_hp_bar`)
+- [x] S8 Storybook UI set (v1.0): 8 UI PNGs sliced from `raw/sheet_main_menu_ui.jpg` by `art/twilight_v2/extract_ui.py` — logo, primary/secondary buttons, `ui_card_bg` 9-slice (upgrade cards + guide modal), sound on/off, guide, trophy; wired into the main menu, pause, end screens and cards
+- [ ] S8b Remaining UI textures: `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar`
+- [x] S11 v1.0 wrapper: rebrand to Twilight Orbit (`project.godot` + all docs), `State.MENU` live diorama main menu (3 showcase orbit blades + OrbitRing), `scripts/save_data.gd` (`user://save.cfg`: best_time, best_kills, wins, sfx_muted), Guide modal, NEW BEST badge, MAIN MENU buttons, `--shotmenu=` harness flag, `--noinput` alias
+- [ ] S12 Android export: templates 4.7.2 + JDK 17 + Android SDK -> debug APK on the phone (package id `com.fikranakbar.twilightorbit`)
 - [ ] S9 Audio: 8 SFX WAV + 1 music loop OGG
 - [ ] S10 Release: keystore, AAB via Android build template, icons 192x192 + adaptive 432x432, multi-ratio + safe-area test on the phone
 

@@ -36,11 +36,13 @@ var orbit_angle := 0.0
 var magnet_radius := B.MAGNET_RADIUS
 var fire_timer := 0.4
 var alive := true
+var showcase := false
 var _anim_t := 0.0
 var _facing := 1
 var _blades: Array = []
 var _ring: Sprite2D = null
 
+@onready var hp_back: ColorRect = $HpBack
 @onready var hp_fill: ColorRect = $HpFill
 @onready var orbit_pivot: Node2D = $OrbitPivot
 @onready var sprite: Sprite2D = $Sprite
@@ -85,6 +87,12 @@ func _physics_process(delta: float) -> void:
 	if not alive:
 		return
 	invuln = maxf(0.0, invuln - delta)
+	if showcase:
+		# live-diorama main menu: idle breathing + slowly circling showcase blades, no input, no auto-fire
+		velocity = Vector2.ZERO
+		_update_anim(delta, Vector2.ZERO)
+		_update_orbit(delta)
+		return
 	var dir: Vector2 = input_vec
 	if dir.length() < 0.01:
 		dir = Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -138,7 +146,8 @@ func _update_orbit(delta: float) -> void:
 		if _ring != null:
 			_ring.visible = false
 		return
-	orbit_angle = fposmod(orbit_angle + B.ORBIT_SPEED * delta, TAU)
+	var spd: float = B.ORBIT_SPEED * (0.6 if showcase else 1.0)
+	orbit_angle = fposmod(orbit_angle + spd * delta, TAU)
 	for i in _blades.size():
 		var a: float = orbit_angle + TAU * float(i) / float(_blades.size())
 		(_blades[i] as Node2D).position = Vector2(cos(a), sin(a)) * B.ORBIT_RADIUS
@@ -146,6 +155,48 @@ func _update_orbit(delta: float) -> void:
 		_ring.visible = true
 		_ring.rotation += B.ORBIT_RING_SPIN * delta
 		_ring.modulate.a = 0.72 * (0.82 + 0.18 * sin(_anim_t * 3.0))
+
+
+func set_menu_showcase(on: bool) -> void:
+	# Live-diorama main menu (GDD §5/§8): park the mage at the plaza with 3 showcase orbit blades + OrbitRing,
+	# input and auto-fire off, HP bar hidden. Off: clear the showcase blades and restore the normal loadout.
+	showcase = on
+	input_vec = Vector2.ZERO
+	fire_timer = 0.4
+	_clear_blades()
+	if on:
+		global_position = L.SPAWN_POS
+		velocity = Vector2.ZERO
+		orbit_angle = 0.6
+		for i in 3:
+			_add_blade()
+		_set_hp_bar_visible(false)
+	else:
+		orbit_angle = 0.0
+		_set_hp_bar_visible(true)
+		_update_hp_bar()
+
+
+func _clear_blades() -> void:
+	for b in _blades:
+		if is_instance_valid(b):
+			b.queue_free()
+	_blades.clear()
+
+
+func _set_hp_bar_visible(on: bool) -> void:
+	if hp_back != null:
+		hp_back.visible = on
+	if hp_fill != null:
+		hp_fill.visible = on
+
+
+func showcase_blade_count() -> int:
+	return _blades.size()
+
+
+func is_ring_visible() -> bool:
+	return _ring != null and _ring.visible
 
 
 func _nearest_enemy():
