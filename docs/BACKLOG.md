@@ -1,0 +1,25 @@
+# Backlog — Dungeon Orbit
+
+Slices of <= 1 sitting. Top = next. Mechanic changes go into docs/GDD.md before the code.
+
+- [x] S0 Docs (CONCEPT, GDD v0.3, DECISIONS) + first visual HTML mockup at 720x1280 + docs/HANDOFF_SPEC.md
+- [x] S1 Godot project + greybox loop: player move (joystick + debug keys), 1 enemy type spawning and chasing, auto-aim bolt, contact damage, HP, game over + retry — runs headless via verify.sh (verify.sh ALL OK, autoplay win 180.0 s, selftest pause/resume OK)
+- [x] S2a Expanded build re-verified headless: verify.sh ALL OK; --selftest ok; --autoplay `win time=180.0 kills=405 level=21`; shrine heal + chest upgrade screen exercised; no-input run dies at 33.4 s; screenshots expanded_start (both edge arrows), greybox_gameplay, greybox_levelup
+- [ ] S2b User plays the expanded greybox (Mac windowed or editor F5) and logs the G3 verdict in DECISIONS.md
+- [ ] S3 Android spike: export templates 4.7.2 + JDK 17 + Android SDK + APK debug install on the phone (right after G3)
+- [ ] S4 Fill GDD §8-12 (UI flow, juice, audio, release notes, out of scope) from what the greybox taught
+- [x] S5 HD 2D env pass: tile_floor 256x256 (128 px world, 4-way seamless) + tile_wall 256x96 (48 px wall band) repeating sprites, landmark_plaza/pillar/chest/shrine HD; TileMapLayer migration remains deferred
+- [x] S6a Placeholder spine done (v0.5)
+- [x] S6b HD 2D art for the spine: player_idle 6f + player_run 8f (swap, flip_h, lean, breathing), enemies 8f @10-12 fps (flip_h, tilt, hit squash), all at scale 0.5 Linear
+- [x] S6c Polish: chest-specific overlay title ("TREASURE!"), floor tile repetition softened (1024 px painted tile = 512 world px), shadow_soft wired on player/enemies/pillars, 3-card overlay restyle still open
+- [x] S7 HD 2D combat spine: projectile_bolt 4f @16 fps, orbit_blade spin 12 rad/s, xp_gem 6f @10 fps + sine hover, enemy hit squash (hit flash already in)
+- [x] S7a Twilight Storybook Ruins pack migration (SOP §3.1): 17/17 PNGs swapped over the same ids/frame sizes/frames/fps (zero code change), `default_texture_filter=1` written explicitly, docs refreshed, gate re-run
+- [x] S7b Combat/Loot polish: additive projectile bolt, orbit ring VFX, glow_gold/glow_cyan halos on chest/shrine/plaza/braziers/obelisks, twilight vignette
+- [x] S7c Rombak Total v2 (SOP §3.1): 6 raw hand-drawn sheets sliced by `art/twilight_v2/extract_v2.py` into 30 PNGs + manifest, camera zoom 1.25, Y-sort world, arena dressing, storybook HUD, docs refreshed, gate re-run
+- [ ] S7d Remaining polish: death particle bursts, muzzle flash, 3-card overlay restyle (`ui_card_bg`), joystick textures (`ui_joystick_*`), hp-bar texture (`ui_hp_bar`)
+- [ ] S8 HUD + UI spine: `ui_joystick_base`, `ui_joystick_knob`, `ui_card_bg`, `ui_hp_bar` (the 3 icon rows are done in S7c)
+- [ ] S9 Audio: 8 SFX WAV + 1 music loop OGG
+- [ ] S10 Release: keystore, AAB via Android build template, icons 192x192 + adaptive 432x432, multi-ratio + safe-area test on the phone
+
+## Deferred / not in v0.1
+Mini-boss + skull arrow, infinite-map chunks, water/moat tiles, braziers, second chest, enemy pathfinding, meta-progression coins + shop, ricochet/split projectiles, second character, pixel font, menu screen, high-score persistence, TileMapLayer migration, screenshot/banner for Play Console.

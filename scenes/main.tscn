@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b1elgsqa76yhn"]
+
+[ext_resource type="Script" uid="uid://rtwx6h51qgx" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://dlhtsdx8f7r77" path="res://scripts/arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+
+[node name="Main" type="Node2D" unique_id=1504712062]
+process_mode = 3
+script = ExtResource("1_main")
+
+[node name="Arena" type="Node2D" parent="." unique_id=876881750]
+process_mode = 1
+script = ExtResource("2_arena")
+
+[node name="YSortWorld" type="Node2D" parent="." unique_id=1297061635]
+process_mode = 1
+y_sort_enabled = true
+
+[node name="Projectiles" type="Node2D" parent="." unique_id=1119586188]
+process_mode = 1
+
+[node name="Gems" type="Node2D" parent="." unique_id=1470530503]
+process_mode = 1
+
+[node name="HUD" parent="." unique_id=187870401 instance=ExtResource("3_hud")]

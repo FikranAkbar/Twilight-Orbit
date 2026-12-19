@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dungeon Orbit — first visual mockup v1 (720x1280)</title>
+<style>
+  :root{
+    --ink:#eaf6ff; --muted:#93a7b9; --cyan:#6fe3ff; --cyan-hi:#b7f4ff;
+    --panel:#0c1620; --panel-2:#111f2c; --stroke:#2a465c;
+    --hp:#57d76b; --danger:#ff6b6b; --gold:#ffd166;
+    --page:#0b0d10; --page-ink:#cfd8e3; --page-muted:#7d8b9a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--page); color:var(--page-ink);
+    font-family:"Helvetica Neue",Arial,system-ui,sans-serif; padding:28px 24px 48px;}
+  header{max-width:1180px; margin:0 auto 22px;}
+  h1{font-size:22px; margin:0 0 6px; letter-spacing:.02em; color:#f2f7fc}
+  header p{margin:0; font-size:13px; line-height:1.5; color:var(--page-muted); max-width:900px}
+  .row{display:flex; flex-wrap:wrap; gap:26px; max-width:1180px; margin:0 auto; align-items:flex-start}
+  figure{margin:0; width:360px}
+  .device{width:360px; height:640px; position:relative; overflow:hidden; border-radius:16px;
+    box-shadow:0 0 0 1px #1d2833, 0 18px 40px rgba(0,0,0,.55); background:#000}
+  .screen{width:720px; height:1280px; transform:scale(.5); transform-origin:0 0; position:relative; overflow:hidden;}
+  figcaption{font-size:12px; line-height:1.5; color:var(--page-muted); margin-top:10px}
+  figcaption b{color:#dfe8f1; font-weight:600}
+  .bgart{position:absolute; inset:0; overflow:hidden}
+  .bgart img{position:absolute; left:50%; top:-173px; width:817px; height:1453px; max-width:none; transform:translateX(-50%); display:block}
+  .dim{position:absolute; inset:0; background:rgba(4,8,12,.72)}
+  .num{font-family:"Arial Black","Helvetica Neue",Arial,sans-serif; font-weight:900; color:var(--ink);
+    text-shadow:0 3px 0 rgba(0,0,0,.7)}
+
+  /* ---------- HUD (shared by screen 1) ---------- */
+  .xpbar{position:absolute; left:0; top:0; width:720px; height:22px; background:rgba(8,16,24,.88);
+    border-bottom:2px solid #0a131c}
+  .xpfill{height:100%; width:446px; background:linear-gradient(180deg,#9af0ff 0%,#4fd6f2 55%,#2bb0d6 100%);
+    box-shadow:0 0 18px rgba(111,227,255,.55)}
+  .hudrow{position:absolute; left:0; top:22px; width:720px; height:96px; display:flex; align-items:center;
+    justify-content:space-between; padding:0 16px 0 24px}
+  .pill{display:flex; align-items:center; gap:12px; background:rgba(6,12,18,.78); border-radius:14px; padding:8px 18px 8px 14px}
+  .gem-ico{width:34px; height:34px; display:block}
+  .lv{font-size:36px; line-height:1}
+  .timer{position:absolute; left:0; right:0; text-align:center; font-size:46px; letter-spacing:.02em; pointer-events:none}
+  .right{display:flex; align-items:center; gap:14px}
+  .kills{display:flex; align-items:center; gap:10px; background:rgba(6,12,18,.78); border-radius:14px; padding:8px 18px 8px 10px}
+  .kills .num{font-size:34px}
+  .skull{width:40px; height:40px; display:block}
+  .pausebtn{width:96px; height:96px; border-radius:50%; border:3px solid rgba(234,246,255,.85);
+    display:flex; align-items:center; justify-content:center; background:rgba(6,12,18,.35)}
+  .pausebtn svg{width:40px; height:40px}
+
+  .pbar{position:absolute; left:330px; top:452px; width:76px; height:14px; border:2px solid #06121a;
+    background:rgba(6,14,20,.85); border-radius:5px; overflow:hidden}
+  .pbar i{display:block; height:100%; width:78%; background:var(--hp)}
+
+  .joymask{position:absolute; left:63px; top:830px; width:300px; height:300px; border-radius:50%;
+    background:radial-gradient(circle, rgba(5,9,13,.72) 0 56%, rgba(5,9,13,.25) 74%, transparent 80%)}
+  .joy{position:absolute; left:93px; top:860px; width:240px; height:240px; border-radius:50%;
+    border:3px solid rgba(234,246,255,.40); background:rgba(234,246,255,.12)}
+  .joy i{position:absolute; left:69px; top:69px; width:96px; height:96px; border-radius:50%;
+    background:rgba(234,246,255,.30); border:3px solid rgba(234,246,255,.5)}
+  .joyzone{position:absolute; left:0; top:320px; width:720px; height:960px; border-top:2px dashed rgba(111,227,255,.20)}
+
+  /* ---------- Level-up overlay ---------- */
+  .overlay{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:120px 40px 40px}
+  .ovtitle{font-size:64px; letter-spacing:.04em}
+  .ovsub{font-size:26px; color:var(--muted); margin-top:10px}
+  .cards{display:flex; flex-direction:column; gap:24px; width:640px; margin-top:56px}
+  .card{display:flex; align-items:center; gap:24px; height:200px; padding:0 26px; border-radius:18px;
+    background:linear-gradient(180deg,#12222f,#0b141d); border:3px solid var(--stroke); box-shadow:0 10px 0 rgba(0,0,0,.45)}
+  .card .ico{flex:0 0 96px; width:96px; height:96px; border-radius:14px; background:#0a1219; border:2px solid var(--stroke);
+    display:flex; align-items:center; justify-content:center}
+  .card .ico svg{width:64px; height:64px}
+  .card h3{margin:0 0 8px; font-size:32px; color:var(--ink); letter-spacing:.02em}
+  .card p{margin:0; font-size:24px; color:var(--muted); line-height:1.25}
+  .stacks{margin-left:auto; font-size:26px; color:var(--cyan); white-space:nowrap}
+
+  /* ---------- End screens ---------- */
+  .endtitle{font-size:76px; letter-spacing:.05em; text-align:center; margin-top:240px}
+  .endtitle.win{color:var(--cyan-hi); text-shadow:0 0 36px rgba(111,227,255,.45),0 4px 0 rgba(0,0,0,.7)}
+  .endtitle.lose{color:var(--danger)}
+  .stats{display:flex; flex-direction:column; gap:14px; margin-top:44px; font-size:34px; text-align:center; color:var(--ink)}
+  .stats small{display:block; font-size:22px; color:var(--muted); letter-spacing:.1em; margin-bottom:2px}
+  .btn{margin-top:110px; width:420px; height:120px; border-radius:18px; display:flex; align-items:center; justify-content:center;
+    font-size:44px; letter-spacing:.12em; color:var(--ink); background:linear-gradient(180deg,#16384a,#0e2230);
+    border:3px solid var(--cyan); box-shadow:0 10px 0 rgba(0,0,0,.5)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dungeon Orbit — first visual mockup v1</h1>
+  <p>Static layout reference at base resolution 720x1280 (portrait, stretch <code>canvas_items</code> / <code>expand</code> / <code>fractional</code>).
+     Each screen is drawn at real 720x1280 pixels and shown at 50%. The artwork layer is the key visual
+     (<code>art/reference/key_visual.jpg</code>, HD reference) with its baked-in HUD cropped out (top 160 px) so the real HUD in this file is what you see; the in-game sprites will be pixel art on a 16 px grid x3
+     (GDD §4, DEFAULT). Every HUD number in this file is the exact px size written in GDD §3-§4.</p>
+</header>
+
+<div class="row">
+
+  <!-- 1. GAMEPLAY -->
+  <figure>
+    <div class="device"><div class="screen">
+      <div class="bgart"><img src="key_visual.jpg" alt="key visual: hooded mage in a stone dungeon room with orbiting blades, slimes, imps and skeletons"></div>
+      <div class="xpbar"><div class="xpfill"></div></div>
+      <div class="hudrow">
+        <div class="pill">
+          <svg class="gem-ico" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M16 2 29 12 16 30 3 12Z" fill="#5fd9f5" stroke="#0b2230" stroke-width="2"/>
+            <path d="M16 2 21 12 16 30 11 12Z" fill="#b7f4ff" opacity=".75"/>
+          </svg>
+          <span class="lv num">LV 4</span>
+        </div>
+        <div class="timer num">02:15</div>
+        <div class="right">
+          <div class="kills">
+            <svg class="skull" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M20 4c-8 0-14 5-14 13 0 5 3 8 5 10v5h18v-5c2-2 5-5 5-10 0-8-6-13-14-13Z" fill="#f4efe6" stroke="#1a1410" stroke-width="2"/>
+              <circle cx="14" cy="19" r="3.6" fill="#1a1410"/><circle cx="26" cy="19" r="3.6" fill="#1a1410"/>
+              <path d="M20 24v5M16 32v-4M24 32v-4" stroke="#1a1410" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <span class="num">142</span>
+          </div>
+          <div class="pausebtn" aria-label="pause 96x96">
+            <svg viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="8" y="6" width="8" height="28" rx="2" fill="#eaf6ff"/>
+              <rect x="24" y="6" width="8" height="28" rx="2" fill="#eaf6ff"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <div class="joyzone"></div>
+      <div class="pbar"><i></i></div>
+      <div class="joymask"></div>
+      <div class="joy"><i></i></div>
+    </div></div>
+    <figcaption><b>1 — Gameplay.</b> XP bar 720x22 at y=0; HUD row 96 px (LV pill left, timer 46 px centre, kills + pause 96x96 right).
+      Player HP bar 76x14 above the mage. Floating joystick 240 px base / 96 px knob at rest (bottom-left), touch zone y&ge;320 (dashed line).
+      Not shown in this file: enemy mini HP bars 32x4, orbit blade ring at r=86 px.</figcaption>
+  </figure>
+
+  <!-- 2. LEVEL UP -->
+  <figure>
+    <div class="device"><div class="screen">
+      <div class="bgart"><img src="key_visual.jpg" alt=""></div>
+      <div class="dim"></div>
+      <div class="overlay">
+        <div class="ovtitle num">LEVEL UP</div>
+        <div class="ovsub">Level 5 &middot; tap one card</div>
+        <div class="cards">
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 32 44 20l6-8 6 6-8 6L36 56l-6-2 8-24Z" fill="#6fe3ff" stroke="#0b2230" stroke-width="2"/></svg>
+            </div>
+            <div><h3>ARCANE BOLT</h3><p>+8 damage per bolt</p></div>
+            <div class="stacks">Lv 2/5</div>
+          </div>
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 14 54 32 20 50l6-18Z" fill="#b7f4ff" stroke="#0b2230" stroke-width="2"/><path d="M10 20 30 32 10 44Z" fill="#6fe3ff" opacity=".7"/></svg>
+            </div>
+            <div><h3>MULTI-SHOT</h3><p>+1 bolt per shot, 7&deg; spread</p></div>
+            <div class="stacks">Lv 1/4</div>
+          </div>
+          <div class="card">
+            <div class="ico">
+              <svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke="#b7f4ff" stroke-width="6" stroke-linecap="round"><path d="M20 32h24M32 20v24M22 22l20 20M42 22 22 42"/></g><circle cx="32" cy="32" r="6" fill="#0c1620"/></svg>
+            </div>
+            <div><h3>ORBIT BLADE</h3><p>+1 blade circling you</p></div>
+            <div class="stacks">Lv 1/3</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><b>2 — Level up.</b> Game paused. 3 cards 640x200 (tap target &gt;= 200 px), 24 px gaps, icon 96x96,
+      title 32 px, description 24 px, stack counter right. Only non-maxed upgrades are offered.</figcaption>
+  </figure>
+
+  <!-- 3. GAME OVER -->
+  <figure>
+    <div class="device"><div class="screen">
+      <div class="bgart"><img src="key_visual.jpg" alt=""></div>
+      <div class="dim"></div>
+      <div class="overlay">
+        <div class="endtitle lose num">GAME OVER</div>
+        <div class="stats">
+          <div><small>SURVIVED</small>01:27</div>
+          <div><small>KILLS</small>214</div>
+          <div><small>LEVEL</small>7</div>
+        </div>
+        <div class="btn num">RETRY</div>
+      </div>
+    </div></div>
+    <figcaption><b>3 — Game over.</b> HP hit 0. Dim layer 72%, stats 34 px, Retry button 420x120 (full-width clear of the notch).</figcaption>
+  </figure>
+
+  <!-- 4. WIN -->
+  <figure>
+    <div class="device"><div class="screen">
+      <div class="bgart"><img src="key_visual.jpg" alt=""></div>
+      <div class="dim"></div>
+      <div class="overlay">
+        <div class="endtitle win num">SURVIVED!</div>
+        <div class="stats">
+          <div><small>TIME</small>03:00</div>
+          <div><small>KILLS</small>412</div>
+          <div><small>LEVEL</small>9</div>
+        </div>
+        <div class="btn num">PLAY AGAIN</div>
+      </div>
+    </div></div>
+    <figcaption><b>4 — Win.</b> 180 s survived. Same layout as game over, cyan title. No boss in v0.1 (GDD §2, DEFAULT).</figcaption>
+  </figure>
+
+</div>
+</body>
+</html>

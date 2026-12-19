@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/xp_gem.gd" id="1_gem"]
+[ext_resource type="Texture2D" path="res://assets/sprites/xp_gem.png" id="2_tex"]
+
+[node name="XpGem" type="Node2D"]
+script = ExtResource("1_gem")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("2_tex")
