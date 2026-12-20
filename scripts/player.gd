@@ -42,8 +42,8 @@ var _facing := 1
 var _blades: Array = []
 var _ring: Sprite2D = null
 
-@onready var hp_back: ColorRect = $HpBack
-@onready var hp_fill: ColorRect = $HpFill
+@onready var hp_back: NinePatchRect = $HpBack
+@onready var hp_fill: NinePatchRect = $HpFill
 @onready var orbit_pivot: Node2D = $OrbitPivot
 @onready var sprite: Sprite2D = $Sprite
 @onready var camera: Camera2D = $Camera
@@ -304,4 +304,8 @@ func _add_blade() -> void:
 
 
 func _update_hp_bar() -> void:
-	hp_fill.size.x = 72.0 * clampf(hp / max_hp, 0.0, 1.0)
+	# S8b: 9-slice fill capsule (72x12 max, inset 4 px inside the 80x18 frame), hidden at 0 HP
+	# so the patch margins never leave a sliver.
+	var ratio := clampf(hp / max_hp, 0.0, 1.0)
+	hp_fill.size.x = 72.0 * ratio
+	hp_fill.visible = ratio > 0.0 and not showcase and hp_back.visible

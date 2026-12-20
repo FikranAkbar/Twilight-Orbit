@@ -6,6 +6,8 @@ extends Control
 signal moved(vec: Vector2)
 
 const B := preload("res://scripts/balance.gd")
+const TEX_JOY_BASE := preload("res://assets/ui/ui_joystick_base.png")
+const TEX_JOY_KNOB := preload("res://assets/ui/ui_joystick_knob.png")
 
 var enabled := true
 var _finger := -1
@@ -58,12 +60,13 @@ func _release() -> void:
 
 
 func _draw() -> void:
+	# Storybook compass ring (hollow centre, 256x256) + rune medallion knob (128x128); S8b.
+	var base_size := Vector2(B.JOY_BASE_RADIUS * 2.0, B.JOY_BASE_RADIUS * 2.0)
+	var knob_size := Vector2(B.JOY_KNOB_RADIUS * 2.0, B.JOY_KNOB_RADIUS * 2.0)
 	if _active:
-		draw_circle(_base, B.JOY_BASE_RADIUS, Color(0.92, 0.96, 1.0, 0.10))
-		draw_arc(_base, B.JOY_BASE_RADIUS, 0.0, TAU, 48, Color(0.92, 0.96, 1.0, 0.45), 3.0)
-		draw_circle(_knob, B.JOY_KNOB_RADIUS, Color(0.92, 0.96, 1.0, 0.28))
-		draw_arc(_knob, B.JOY_KNOB_RADIUS, 0.0, TAU, 32, Color(0.92, 0.96, 1.0, 0.55), 3.0)
+		draw_texture_rect(TEX_JOY_BASE, Rect2(_base - base_size * 0.5, base_size), false, Color(1.0, 1.0, 1.0, 0.78))
+		draw_texture_rect(TEX_JOY_KNOB, Rect2(_knob - knob_size * 0.5, knob_size), false, Color(1.0, 1.0, 1.0, 0.92))
 	else:
 		var rest := _rest_pos()
-		draw_arc(rest, B.JOY_BASE_RADIUS, 0.0, TAU, 48, Color(0.92, 0.96, 1.0, 0.18), 3.0)
-		draw_circle(rest, B.JOY_KNOB_RADIUS, Color(0.92, 0.96, 1.0, 0.16))
+		draw_texture_rect(TEX_JOY_BASE, Rect2(rest - base_size * 0.5, base_size), false, Color(1.0, 1.0, 1.0, 0.34))
+		draw_texture_rect(TEX_JOY_KNOB, Rect2(rest - knob_size * 0.5, knob_size), false, Color(1.0, 1.0, 1.0, 0.42))

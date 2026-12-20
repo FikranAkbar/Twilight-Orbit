@@ -7,8 +7,17 @@ signal died(pos: Vector2, xp: int)
 
 const B := preload("res://scripts/balance.gd")
 const SHADOW_TEX := preload("res://assets/sprites/shadow_soft.png")
+const HP_BAR_TEX := preload("res://assets/ui/ui_hp_bar.png")
 const SPRITE_SCALE := 0.5
 const HIT_TIME := 0.10
+const HP_BACK_W := 52.0
+const HP_BACK_H := 10.0
+const HP_FILL_W := 46.0
+const HP_FILL_H := 6.0
+const HP_FILL_TINT := Color(0.921569, 0.294118, 0.34902, 1.0)  # "#EB4B59" crimson
+
+static var _hp_back_tex: AtlasTexture
+static var _hp_fill_tex: AtlasTexture
 
 var type_id := "slime"
 var hp := 30.0
@@ -25,8 +34,8 @@ var target = null
 var _anim := 0.0
 var _hit_t := 0.0
 var _sprite_base_y := -24.0
-var _hp_back: ColorRect
-var _hp_fill: ColorRect
+var _hp_back: NinePatchRect
+var _hp_fill: NinePatchRect
 
 @onready var sprite: Sprite2D = $Sprite
 @onready var shape: CollisionShape2D = $CollisionShape2D
@@ -74,20 +83,44 @@ func _ready() -> void:
 	if tex != null:
 		frame_h = float(tex.get_height()) * SPRITE_SCALE
 	var top: float = _sprite_base_y - frame_h * 0.5 - 10.0
-	_hp_back = ColorRect.new()
+	# S8b storybook HP bar: shared 2-frame slice of ui_hp_bar.png (160x36 frames). Vertical patch
+	# margins are 0 so the 36 px tall art is squashed into the 10 px / 6 px enemy bars instead of
+	# keeping 1:1 border rows (6+6 > 10 overlapped and glitched); horizontal caps 12/12.
+	if _hp_back_tex == null:
+		_hp_back_tex = _make_hp_atlas(Rect2(0, 0, 160, 36))
+		_hp_fill_tex = _make_hp_atlas(Rect2(160, 0, 160, 36))
+	_hp_back = NinePatchRect.new()
 	_hp_back.name = "HpBack"
-	_hp_back.color = Color(0.03, 0.07, 0.1, 0.9)
-	_hp_back.position = Vector2(-24.0, top)
-	_hp_back.size = Vector2(48.0, 8.0)
+	_hp_back.texture = _hp_back_tex
+	_hp_back.patch_margin_left = 12
+	_hp_back.patch_margin_right = 12
+	_hp_back.patch_margin_top = 0
+	_hp_back.patch_margin_bottom = 0
+	_hp_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_back.position = Vector2(-HP_BACK_W * 0.5, top)
+	_hp_back.size = Vector2(HP_BACK_W, HP_BACK_H)
 	_hp_back.visible = false
 	add_child(_hp_back)
-	_hp_fill = ColorRect.new()
+	_hp_fill = NinePatchRect.new()
 	_hp_fill.name = "HpFill"
-	_hp_fill.color = Color(0.95, 0.35, 0.35)
-	_hp_fill.position = Vector2(-22.0, top + 2.0)
-	_hp_fill.size = Vector2(44.0, 4.0)
+	_hp_fill.texture = _hp_fill_tex
+	_hp_fill.modulate = HP_FILL_TINT
+	_hp_fill.patch_margin_left = 12
+	_hp_fill.patch_margin_right = 12
+	_hp_fill.patch_margin_top = 0
+	_hp_fill.patch_margin_bottom = 0
+	_hp_fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hp_fill.position = Vector2(-HP_FILL_W * 0.5, top + (HP_BACK_H - HP_FILL_H) * 0.5)
+	_hp_fill.size = Vector2(HP_FILL_W, HP_FILL_H)
 	_hp_fill.visible = false
 	add_child(_hp_fill)
+
+
+static func _make_hp_atlas(region: Rect2) -> AtlasTexture:
+	var t := AtlasTexture.new()
+	t.atlas = HP_BAR_TEX
+	t.region = region
+	return t
 
 
 func _physics_process(delta: float) -> void:
@@ -137,8 +170,8 @@ func take_damage(amount: float) -> void:
 		return
 	hp -= amount
 	_hp_back.visible = true
-	_hp_fill.visible = true
-	_hp_fill.size.x = 44.0 * clampf(hp / max_hp, 0.0, 1.0)
+	_hp_fill.size.x = HP_FILL_W * clampf(hp / max_hp, 0.0, 1.0)
+	_hp_fill.visible = hp > 0.0
 	# 0.10 s elastic squash punch on the sprite only, collider untouched
 	_hit_t = HIT_TIME
 	modulate = Color(1.8, 1.8, 1.8)

@@ -1,11 +1,20 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player_idle.png" id="2_tex"]
 [ext_resource type="Texture2D" path="res://assets/sprites/shadow_soft.png" id="3_shadow"]
+[ext_resource type="Texture2D" path="res://assets/ui/ui_hp_bar.png" id="4_hp"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_player"]
 radius = 36.0
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hp_back"]
+atlas = ExtResource("4_hp")
+region = Rect2(0, 0, 160, 36)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hp_fill"]
+atlas = ExtResource("4_hp")
+region = Rect2(160, 0, 160, 36)
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 1
@@ -26,19 +35,30 @@ position = Vector2(0, -48)
 scale = Vector2(0.5, 0.5)
 texture = ExtResource("2_tex")
 
-[node name="HpBack" type="ColorRect" parent="."]
-offset_left = -38.0
-offset_top = -126.0
-offset_right = 38.0
+[node name="HpBack" type="NinePatchRect" parent="."]
+offset_left = -40.0
+offset_top = -128.0
+offset_right = 40.0
 offset_bottom = -110.0
-color = Color(0.03, 0.07, 0.1, 0.9)
+mouse_filter = 2
+texture = SubResource("AtlasTexture_hp_back")
+patch_margin_left = 14
+patch_margin_top = 6
+patch_margin_right = 14
+patch_margin_bottom = 6
 
-[node name="HpFill" type="ColorRect" parent="."]
+[node name="HpFill" type="NinePatchRect" parent="."]
+modulate = Color(0.341176, 0.843137, 0.419608, 1)
 offset_left = -36.0
-offset_top = -124.0
+offset_top = -125.0
 offset_right = 36.0
-offset_bottom = -112.0
-color = Color(0.34, 0.84, 0.42, 1)
+offset_bottom = -113.0
+mouse_filter = 2
+texture = SubResource("AtlasTexture_hp_fill")
+patch_margin_left = 14
+patch_margin_top = 6
+patch_margin_right = 14
+patch_margin_bottom = 6
 
 [node name="OrbitPivot" type="Node2D" parent="."]
 

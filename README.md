@@ -22,7 +22,7 @@ You play a hooded mage in a ruined twilight courtyard: one thumb drags to kite t
 | Stationary run (no input) | `game over time=30.5` (dies before 0:45) |
 | Screenshots 720x1280 | main menu (live diorama), storybook upgrade cards, gameplay |
 
-Honest gaps: **no Android export yet** (export templates 4.7.2, JDK 17 and the Android SDK are not installed on the build Mac), joystick, and HP bars are still code-drawn (`ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` are todo). Audio is in since S9: 8 SFX WAV + `music_run.mp3` loop through `scripts/sfx_player.gd`, sound toggle persists `sfx_muted` and mutes the master bus.
+Honest gaps: **no Android export yet** (export templates 4.7.2, JDK 17 and the Android SDK are not installed on the build Mac). All gameplay HUD/UI art is hand-drawn since S8b — floating joystick (`ui_joystick_base`, `ui_joystick_knob`) and 9-slice HP bars (`ui_hp_bar`, player emerald / enemy crimson). Audio is in since S9: 8 SFX WAV + `music_run.mp3` loop through `scripts/sfx_player.gd`, sound toggle persists `sfx_muted` and mutes the master bus.
 
 ## What is in v1.0
 
@@ -60,7 +60,7 @@ Honest gaps: **no Android export yet** (export templates 4.7.2, JDK 17 and the A
 
 Hand-drawn storybook look: deep umber-indigo ink outlines (`#251D2B`), matte cel-shading, twilight meadow floor (512 world px, 4-way seamless), dusk-ochre cliff bands with mossy grass lip (128x72 world px), turquoise runes, warm gold treasures, additive cyan/gold VFX.
 
-**38 PNGs** sliced from 7 hand-drawn sheets (`art/twilight_v2/raw/*.jpg`) by `art/twilight_v2/extract_v2.py` (world sheets) and `extract_ui.py` (menu/UI sheet): 21 sprites, 2 tiles, 11 UI, 4 VFX, listed in `art/twilight_v2/manifest.json`. 2x-retina sprites displayed at `scale 0.5`, `default_texture_filter = Linear`; 1-4 drawn frames per animation plus 60 fps procedural motion (idle/run swap, `flip_h`, lean, hop bob, hit squash, blade spin, gem hover, additive orbit ring).
+**41 PNGs** sliced from 8 hand-drawn sheets (`art/twilight_v2/raw/*.jpg`) by `art/twilight_v2/extract_v2.py` (world sheets), `extract_ui.py` (menu/UI sheet) and `extract_ui_s8b.py` (joystick + HP bar sheet): 21 sprites, 2 tiles, 14 UI, 4 VFX, listed in `art/twilight_v2/manifest.json`. 2x-retina sprites displayed at `scale 0.5`, `default_texture_filter = Linear`; 1-4 drawn frames per animation plus 60 fps procedural motion (idle/run swap, `flip_h`, lean, hop bob, hit squash, blade spin, gem hover, additive orbit ring).
 
 Older packs are kept for reference only: `art/twilight_storybook/` (v1 storybook cutouts), `art/hd2d/` (HD 2D illustrated), `art/placeholder/` (16 px placeholder set).
 
@@ -116,7 +116,7 @@ docs/                    GDD, CONCEPT, DECISIONS, CHANGELOG, BACKLOG, RUN, HANDO
 
 1. ~~v1.0 wrapper~~ done: rebrand, live-diorama main menu, local save, storybook UI.
 2. **Android export (next)** — export templates 4.7.2 + JDK 17 + Android SDK, debug APK (`com.fikranakbar.twilightorbit`), test on a physical phone (touch feel, safe area, FPS).
-3. **UI textures** — finish `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` (audio is done in S9: 8 SFX + `music_run.mp3`).
+3. ~~UI textures~~ done in S8b (2026-12-20): `ui_joystick_base` 256x256, `ui_joystick_knob` 128x128, `ui_hp_bar` 320x36 wired into the joystick and HP bars.
 4. **v1.1 content (parked)** — character #2 in the menu showcase, ranged enemy, exotic weapons (chain lightning, boomerang rune, frost nova), mini-boss, second chest, meta-progression.
 
 ## How it is built

@@ -3,7 +3,7 @@
   "screen_filter": "linear",
   "world_scale": 0.5,
   "reference": "art/reference/storybook_twilight_mockup.jpg",
-  "source": "art/twilight_v2/raw/*.jpg (6 hand-drawn Nano Banana sheets + 4-frame Flow run sheet + sheet_main_menu_ui.jpg, sliced by extract_v2.py / extract_ui.py)",
+  "source": "art/twilight_v2/raw/*.jpg (6 hand-drawn Nano Banana sheets + 4-frame Flow run sheet + sheet_main_menu_ui.jpg + sheet_ui_s8b.jpg, sliced by extract_v2.py / extract_ui.py / extract_ui_s8b.py)",
   "assets": [
     {
       "id": "player_idle",
@@ -574,6 +574,51 @@
       "seamless": "none",
       "world_px": "340x104 HUD",
       "notes": "slate stone button, blank, RETRY/MAIN MENU/CLOSE"
+    },
+    {
+      "id": "ui_joystick_base",
+      "file": "ui/ui_joystick_base.png",
+      "kind": "ui",
+      "frame_w": 256,
+      "frame_h": 256,
+      "frames": 1,
+      "sheet_w": 256,
+      "sheet_h": 256,
+      "fps": 0.0,
+      "motion": "still",
+      "seamless": "none",
+      "world_px": "240x240 HUD",
+      "notes": "carved stone + cyan-notched compass ring, hollow centre alpha=0, joystick rest/active base"
+    },
+    {
+      "id": "ui_joystick_knob",
+      "file": "ui/ui_joystick_knob.png",
+      "kind": "ui",
+      "frame_w": 128,
+      "frame_h": 128,
+      "frames": 1,
+      "sheet_w": 128,
+      "sheet_h": 128,
+      "fps": 0.0,
+      "motion": "still",
+      "seamless": "none",
+      "world_px": "96x96 HUD",
+      "notes": "twilight-slate thumb medallion, glowing cyan rune core"
+    },
+    {
+      "id": "ui_hp_bar",
+      "file": "ui/ui_hp_bar.png",
+      "kind": "ui",
+      "frame_w": 160,
+      "frame_h": 36,
+      "frames": 2,
+      "sheet_w": 320,
+      "sheet_h": 36,
+      "fps": 0.0,
+      "motion": "still",
+      "seamless": "none",
+      "world_px": "160x36 strip HUD",
+      "notes": "2-frame strip: f0 housing/track + f1 pale fill capsule (tinted #57D76B player, #EB4B59 enemy); 9-slice 14/14/6/6"
     }
   ]
 }

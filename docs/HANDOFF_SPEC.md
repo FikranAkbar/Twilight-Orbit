@@ -26,7 +26,7 @@ Code changes to `scripts/**` / `scenes/**` only happen after the mechanic is wri
 - Title / identity: **Twilight Orbit** (`application/config/name`, renamed 2026-12-20 from the v0.3 DEFAULT); project folder slug **`dungeon-orbit`** stays; proposed Android package id `com.fikranakbar.twilightorbit`; local save `user://save.cfg` via `scripts/save_data.gd` (`best_time`, `best_kills`, `wins`, `sfx_muted`).
 - World: **2880x2880 world px**, outer wall **48 px** thick (playable 48..2832), **Camera2D zoom 1.25** -> visible 576x1024. Layout in `scripts/world_layout.gd` (plaza 1440,1440; 8 pillars; chest 520,2200; shrine 2180,640).
 - Art contract (pack-based, current pack = Twilight Storybook v2): **2x retina PNGs** in world space at `scale = 0.5` by default (per-row scales 0.45-0.65 for props/items/VFX are listed in GDD §6 and `art/twilight_v2/manifest.json`), full 32-bit RGBA with smooth alpha edges, **no colour cap**, horizontal strip layout (`hframes`), **Linear filter**.
-- Sources/generators live in `art/twilight_v2/`: `raw/*.jpg` (6 hand-drawn sheets), `extract_v2.py` (slicer + white/black cutout + seamless tile pass), `extract_ui.py` (8 UI/logo PNGs from `raw/sheet_main_menu_ui.jpg`), `manifest.json` (38 assets), staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`; `assets/**/*.png` are build copies. Previous packs `art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/` are kept for reference only and are not referenced by any scene.
+- Sources/generators live in `art/twilight_v2/`: `raw/*.jpg` (7 hand-drawn sheets), `extract_v2.py` (slicer + white/black cutout + seamless tile pass), `extract_ui.py` (8 UI/logo PNGs from `raw/sheet_main_menu_ui.jpg`), `extract_ui_s8b.py` (3 UI PNGs from `raw/sheet_ui_s8b.jpg`: joystick base/knob + hp bar), `manifest.json` (41 assets), staged PNGs in `art/twilight_v2/{sprites,tiles,ui,vfx}/`; `assets/**/*.png` are build copies. Previous packs `art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/` are kept for reference only and are not referenced by any scene.
 - Balance numbers live **only** in `scripts/balance.gd` and must match `docs/GDD.md` section 7 (change the GDD first).
 - Upgrades: 9 ids in `scripts/upgrades.gd` — `damage_up, fire_rate_up, multi_shot, pierce, orbit_blade, orbit_damage, move_speed, max_hp, magnet`. A new upgrade = new GDD section 7 row first.
 - Folder layout is fixed; no parallel folders, no renamed files, no second `project.godot`.
@@ -67,7 +67,7 @@ radius or fps changes versus the current pack, say so in the manifest notes (Her
 7. Animation code when `fps`/`motion` changed: player idle/run swap + flip_h + lean + breathing, enemy loop fps + flip_h + tilt + 0.10 s hit squash, projectile flicker frame, orbit blade spin, gem hover — all keyed off `balance.gd` / manifest numbers.
 8. Verify: section 5 gate (`verify.sh`, `--selftest`, `--autoplay`, screenshots 720x1280), refresh `docs/progress.html` + `docs/CHANGELOG.md` + `docs/BACKLOG.md`, report outputs.
 
-### 3.2 Current pack: Twilight Storybook v2 (`art/twilight_v2/`, 2x retina, `screen_filter linear`, 38 PNGs)
+### 3.2 Current pack: Twilight Storybook v2 (`art/twilight_v2/`, 2x retina, `screen_filter linear`, 41 PNGs)
 
 Sliced from 6 hand-drawn sheets (`art/twilight_v2/raw/*.jpg`) by `art/twilight_v2/extract_v2.py`; `art/twilight_v2/manifest.json` is the
 per-file source of truth (frame px, frames, sheet px, fps, motion, seamless, world_px, notes). Full row table = `docs/GDD.md` §6.
@@ -101,7 +101,7 @@ Forbidden asset moves: opaque or solid-colour background, jagged/aliased edges, 
 sheet layouts (must be a single horizontal strip with `hframes`), filenames with uppercase or spaces, baking text into sprites (use `Label`),
 changing a row's frame size or frame count without updating GDD section 6 + the scene `hframes`.
 
-Not made yet (rows exist in GDD section 6, all `todo`): `ui_joystick_base.png`, `ui_joystick_knob.png`, `ui_hp_bar.png`. Audio pack `art/audio_drop/` (manifest.json + build_sfx.py, 8 `sfx_*.wav` 44.1 kHz/16-bit/mono + `music_run.mp3` 48 kHz stereo 179.64 s) is integrated -> `assets/audio/sfx/` + `assets/audio/music/` (S9 done).
+All GDD section 6 rows are `ready` as of S8b (2026-12-20): `ui_joystick_base.png` 256x256, `ui_joystick_knob.png` 128x128, `ui_hp_bar.png` 320x36 (2 frames 160x36) sliced from `raw/sheet_ui_s8b.jpg` by `art/twilight_v2/extract_ui_s8b.py` -> `assets/ui/`. Audio pack `art/audio_drop/` (manifest.json + build_sfx.py, 8 `sfx_*.wav` 44.1 kHz/16-bit/mono + `music_run.mp3` 48 kHz stereo 179.64 s) is integrated -> `assets/audio/sfx/` + `assets/audio/music/` (S9 done).
 Previous packs (`art/twilight_storybook/` Twilight Storybook Ruins, `art/hd2d/` HD 2D Illustrated, `art/placeholder/` 16 px pixel placeholders) are superseded, kept for reference only, not referenced by scenes.
 
 ## 4. Code & scene contract (only for changes Hermes approved after a GDD update)
@@ -111,8 +111,8 @@ Node names / paths that scripts depend on — never rename:
 | scene | nodes (script touches) |
 |---|---|
 | `scenes/main.tscn` | `Main` (process_mode 3 = ALWAYS, `scripts/main.gd`) -> `Arena` (mode 1, `scripts/arena.gd`: floor, wall bands, plaza, decals), `YSortWorld` (mode 1, `y_sort_enabled = true`: pillars, player, enemies, landmarks, tall props), `Projectiles`, `Gems` (mode 1), `HUD` (instance of `scenes/ui/hud.tscn`), `Audio` (mode 3 = ALWAYS, `scripts/sfx_player.gd`: BGM `AudioStreamMP3` loop + 12 pooled `AudioStreamPlayer`s built in code) |
-| `scenes/gameplay/player.tscn` | `CollisionShape2D` (r 36), `Shadow`, `Sprite` (scale 0.5, 1 frame idle / 4 frames run, y -48, texture + hframes swapped idle<->run), `HpBack`, `HpFill` (72x16 offsets at y -126..-110; `size.x` is the HP bar), `OrbitPivot` (children: `OrbitRing` + blades, created in code), `Camera` (zoom 1.25, smoothing on, speed 8) |
-| `scenes/gameplay/enemy.tscn` | `CollisionShape2D` (radius set from `balance.gd` cfg), `Sprite` (scale 0.5, hframes 2, texture from cfg, y -24 slime/imp or -40 skeleton); `Shadow`, `HpBack`/`HpFill` created in `enemy.gd` at runtime (48x8 / 44x4) |
+| `scenes/gameplay/player.tscn` | `CollisionShape2D` (r 36), `Shadow`, `Sprite` (scale 0.5, 1 frame idle / 4 frames run, y -48, texture + hframes swapped idle<->run), `HpBack`, `HpFill` (NinePatchRect, `AtlasTexture` of `ui_hp_bar.png` f0/f1, margins 14/14/6/6, offsets 80x18 at y -128..-110 and 72x12 at y -125..-113, `modulate #57D76B`; `size.x` is the HP bar, fill hidden at 0 HP), `OrbitPivot` (children: `OrbitRing` + blades, created in code), `Camera` (zoom 1.25, smoothing on, speed 8) |
+| `scenes/gameplay/enemy.tscn` | `CollisionShape2D` (radius set from `balance.gd` cfg), `Sprite` (scale 0.5, hframes 2, texture from cfg, y -24 slime/imp or -40 skeleton); `Shadow`, `HpBack`/`HpFill` created in `enemy.gd` at runtime (NinePatchRect 52x10 / 46x6, shared static `AtlasTexture` of `ui_hp_bar.png` f0/f1, margins 12/12/0/0, fill `modulate #EB4B59`; hidden until damaged and at hp <= 0) |
 | `scenes/gameplay/projectile.tscn` | `CollisionShape2D` (r 16), `Sprite` (scale 0.45, `assets/vfx/projectile_bolt.png`, `CanvasItemMaterial` BLEND_MODE_ADD) |
 | `scenes/gameplay/orbit_blade.tscn` | `CollisionShape2D` (r 24), `Sprite` (scale 0.5; node spins 11 rad/s) |
 | `scenes/gameplay/xp_gem.tscn` | `Sprite` (scale 0.45, 1 frame; `xp_gem.gd` swaps to `xp_gem_cyan.png` at 1.15x for xp >= 4) |
@@ -157,8 +157,7 @@ macOS has no `timeout` binary. `--quit-after` counts frames and headless is not 
 ## 6. Status snapshot (2026-12-20, v1.0 wrapper applied)
 
 Title **Twilight Orbit** (`project.godot` `config/name`, docs, README; folder slug unchanged). 8 new UI PNGs sliced from
-`art/twilight_v2/raw/sheet_main_menu_ui.jpg` by `art/twilight_v2/extract_ui.py` and copied to `assets/ui/` (38 assets in
-`art/twilight_v2/manifest.json`: 21 sprites, 2 tiles, 11 UI, 4 VFX). `scripts/save_data.gd` added (`user://save.cfg`: best_time,
+`art/twilight_v2/raw/sheet_main_menu_ui.jpg` by `art/twilight_v2/extract_ui.py` and copied to `assets/ui/`; S8b (2026-12-20) adds `ui_joystick_base` 256x256, `ui_joystick_knob` 128x128, `ui_hp_bar` 320x36 (2x160x36) from `raw/sheet_ui_s8b.jpg` by `art/twilight_v2/extract_ui_s8b.py`, wired into `scripts/joystick.gd` (`draw_texture_rect`), `scenes/gameplay/player.tscn` (NinePatchRect `HpBack`/`HpFill`) and `scripts/enemy.gd` (runtime NinePatchRects) -> 41 assets in `art/twilight_v2/manifest.json` (21 sprites, 2 tiles, 14 UI, 4 VFX). `scripts/save_data.gd` added (`user://save.cfg`: best_time,
 best_kills, wins, sfx_muted). `main.gd`: `State.MENU` first, boot into the live diorama (spawner/timer off, camera offset (0,35),
 `player.set_menu_showcase(true)` = 3 showcase blades + OrbitRing), PLAY 0.20 s fade, RETRY via `auto_start_play` meta, MAIN MENU via
 reload, back button per state, `--shotmenu=`, `--noinput`, `record_run` gated by harness. `hud.gd`: MenuLayer (logo 560 px sine float,
@@ -169,7 +168,7 @@ hidden while in MENU. S9 audio (2026-12-20): `scripts/sfx_player.gd` on `Main/Au
 Still open:
 1. Android export not set up: export templates 4.7.2, JDK 17, Android SDK missing -> S12 (package id `com.fikranakbar.twilightorbit`).
 2. Audio: done in S9 — 8 SFX WAV + `music_run.mp3` loop wired through `scripts/sfx_player.gd` (`Main/Audio`), BGM ducking, 12-voice pool, cooldown throttle, gem-streak pitch, SaveData.sfx_muted -> AudioServer bus 0; 9/9 streams load (see GDD §10).
-3. UI textures todo: `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` (joystick code-drawn, HP bars code-drawn).
+3. UI textures: done in S8b — `ui_joystick_base`, `ui_joystick_knob` (`scripts/joystick.gd` `draw_texture_rect`, resting/active alpha 0.34/0.78 and 0.42/0.92) and `ui_hp_bar` (9-slice on player + enemy, see GDD §6).
 4. Layout has 1 chest (overview map shows 2); tile_floor pink patches repeat every 512 world px (subtle).
 5. Optional polish from the proposals: death particle bursts, muzzle flash, character select arrows `< >` in the menu (v1.1), ranged enemy, exotic weapons (parked in `docs/proposals/main_menu_and_rebrand_twilight_orbit.md` §7).
 

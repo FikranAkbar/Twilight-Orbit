@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Twilight Orbit — progress board (v1.0)</title>
+<title>Twilight Orbit — progress board (v1.0 + S8b)</title>
 <style>
   :root{--bg:#0b0d10;--ink:#e8eef5;--muted:#8b9aab;--line:#1e2833;--card:#101821;--ok:#57d76b;--acc:#6fe3ff;--warn:#ffd166}
   *{box-sizing:border-box}
@@ -32,16 +32,24 @@
 </head>
 <body>
 <h1>Twilight Orbit — progress board</h1>
-<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 · arena luas + Twilight Storybook v2 (2x retina, scale 0.5, Linear) · <b>v1.0 wrapper + S9 audio</b>, 20 Des 2026 · repo <code>FikranAkbar/Twilight-Orbit</code> (folder <code>dungeon-orbit</code>)</p>
+<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 · arena luas + Twilight Storybook v2 (2x retina, scale 0.5, Linear) · <b>v1.0 wrapper + S9 audio + S8b UI</b>, 20 Des 2026 · repo <code>FikranAkbar/Twilight-Orbit</code> (folder <code>dungeon-orbit</code>)</p>
 <div class="badges">
   <span class="b ok">verify.sh ALL OK (19 .gd)</span>
   <span class="b ok">--selftest: menu_ok · menu_play_ok · pause_held · resumed_ok · sound_toggle_ok · audio_ok · win_overlay state=5</span>
-  <span class="b ok">--autoplay win 180.0 s · 411 kill · lv 21 · 0 error</span>
+  <span class="b ok">--autoplay win 180.0 s · 0 error</span>
   <span class="b ok">Audio S9: 8 SFX WAV + music_run.mp3 loop · 9/9 stream load ok</span>
+  <span class="b ok">S8b UI: 3 PNG (joystick base/knob + hp_bar) · manifest 41 aset · 0 placeholder</span>
   <span class="b ok">G3: user main v0.8 → seru</span>
   <span class="b warn">Android export (templates/JDK/SDK) belum</span>
-  <span class="b warn">ui_joystick / ui_hp_bar belum</span>
 </div>
+
+<h2>Baru di S8b (Remaining UI: joystick + HP bar, 20 Des 2026)</h2>
+<ul>
+  <li><b>Aset</b>: <code>art/twilight_v2/extract_ui_s8b.py</code> dari <code>raw/sheet_ui_s8b.jpg</code> → <code>art/twilight_v2/ui/</code> + <code>assets/ui/</code>: <code>ui_joystick_base.png</code> 256x256 (ring batu berukir + notch cyan, tengah berlubang alpha 0), <code>ui_joystick_knob.png</code> 128x128 (medallion rune cyan), <code>ui_hp_bar.png</code> 320x36 = 2 frame 160x36 (f0 housing/track, f1 kapsul fill). <code>manifest.json</code> 41 aset (21 sprite, 2 tile, 14 UI, 4 VFX).</li>
+  <li><b>Joystick</b> (<code>scripts/joystick.gd</code>): <code>draw_texture_rect</code> base 240x240 + knob 96x96; alpha diam 0.34/0.42, aktif/drag 0.78/0.92; input sentuh, deadzone 12 px, max drag 90 px, <code>JOY_ZONE_TOP</code> 320, posisi istirahat (213, vh-300) tidak berubah.</li>
+  <li><b>HP bar player</b> (<code>scenes/gameplay/player.tscn</code> + <code>scripts/player.gd</code>): <code>HpBack</code> 80x18 + <code>HpFill</code> 72x12 jadi <code>NinePatchRect</code> (AtlasTexture f0/f1, margin 14/14/6/6), fill emerald <code>#57D76B</code>, lebar = rasio HP, fill disembunyikan di 0 HP / mode MENU.</li>
+  <li><b>HP bar musuh</b> (<code>scripts/enemy.gd</code>): <code>HpBack</code> 52x10 + <code>HpFill</code> 46x6 <code>NinePatchRect</code> runtime (AtlasTexture bersama, margin 12/12/0/0), fill crimson <code>#EB4B59</code>, muncul setelah kena damage, hilang di hp 0.</li>
+</ul>
 
 <h2>Baru di S9 (Audio Integration, 20 Des 2026)</h2>
 <ul>
@@ -62,8 +70,10 @@
   <li><b>Harness</b>: semua flag lama jalan (boot langsung PLAY), baru <code>--shotmenu=</code> (boot MENU) dan <code>--noinput</code>; selftest menguji MENU → PLAY.</li>
 </ul>
 
-<h2>Screenshot v1.0 (720x1280)</h2>
+<h2>Screenshot (720x1280)</h2>
 <div class="grid">
+  <figure><img src="mockups/twilight_orbit_s8b.png" alt="s8b gameplay"><figcaption><b>twilight_orbit_s8b.png</b> — gameplay t=18 s: joystick batu berlubang + knob rune, HP bar emerald di atas player</figcaption></figure>
+  <figure><img src="../art/twilight_v2/preview_ui_s8b.png" alt="s8b cutouts"><figcaption><b>preview_ui_s8b.png</b> — cutout ring/knob + simulasi 9-slice HP bar (player 80x18, musuh 52x10)</figcaption></figure>
   <figure><img src="mockups/twilight_orbit_menu.png" alt="menu"><figcaption><b>twilight_orbit_menu.png</b> — main menu live diorama (--shotmenu)</figcaption></figure>
   <figure><img src="../art/reference/twilight_orbit_menu_mockup.jpg" alt="mockup"><figcaption><b>twilight_orbit_menu_mockup.jpg</b> — mockup Antigravity (referensi)</figcaption></figure>
   <figure><img src="mockups/twilight_orbit_cards.png" alt="cards"><figcaption><b>twilight_orbit_cards.png</b> — overlay TREASURE! dengan kartu ui_card_bg</figcaption></figure>
@@ -80,17 +90,17 @@
       <tr><td>Loop: joystick, auto-fire bolt, orbit blade, 3 musuh, XP gem + magnet, 9 upgrade, menang 3:00, game over, pause, retry</td><td>jalan</td></tr>
       <tr><td>Arena 2880x2880: plaza rune, 8 pilar, shrine (+30 HP/1.2 s), chest (upgrade gratis), spawn di luar kamera, cap 120 gem merge, props hias (pines, braziers, columns, boulders, mushrooms)</td><td>jalan</td></tr>
       <tr><td>Panah tepi layar ke chest/shrine (badge 40 px)</td><td>jalan</td></tr>
-      <tr><td>Aset Twilight Storybook v2: 38 PNG di manifest (21 sprite, 2 tile, 11 UI, 4 VFX) + 7 raw sheet + 2 slicer</td><td>ter-wire</td></tr>
+      <tr><td>Aset Twilight Storybook v2: 41 PNG di manifest (21 sprite, 2 tile, 14 UI, 4 VFX) + 7 raw sheet + 3 slicer</td><td>ter-wire</td></tr>
+      <tr><td>UI storybook lengkap (S8b): joystick base/knob + HP bar 9-slice player/musuh</td><td>jalan (S8b)</td></tr>
       <tr><td>Main menu live diorama + guide modal + best pill + save lokal</td><td>jalan (v1.0)</td></tr>
       <tr><td>Audio S9: 8 SFX WAV + music_run.mp3 loop, ducking per state, pool 12, cooldown, streak pitch, mute bus 0</td><td>jalan (S9)</td></tr>
-      <tr><td>Dokumen: GDD v0.7 (rebrand + §5 states + §8 UI + §10 audio), CONCEPT, DECISIONS, BACKLOG, CHANGELOG v1.0 + S9, RUN, HANDOFF_SPEC v1.0, README</td><td>up-to-date</td></tr>
+      <tr><td>Dokumen: GDD v0.8 (rebrand + §5 states + §8 UI + §10 audio + S8b UI), CONCEPT, DECISIONS, BACKLOG, CHANGELOG v1.0 + S9 + S8b, RUN, HANDOFF_SPEC v1.0, README</td><td>up-to-date</td></tr>
     </table>
   </div>
   <div>
     <h2>Belum / berikutnya</h2>
     <ul>
       <li><b>Android export (S12)</b>: template 4.7.2 + JDK 17 + Android SDK → APK debug ke HP; package id <code>com.fikranakbar.twilightorbit</code>.</li>
-      <li><b>UI sisa</b>: <code>ui_joystick_base</code>, <code>ui_joystick_knob</code>, <code>ui_hp_bar</code>.</li>
       <li>Polandia: partikel kematian, muzzle flash, tile_floor patch 512 px berulang, chest kedua di map.</li>
       <li>v1.1 (parkir): karakter kedua (panah &lt; &gt; di menu), ranged enemy, exotic weapons.</li>
     </ul>
