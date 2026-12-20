@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://rtwx6h51qgx" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="Script" uid="uid://dlhtsdx8f7r77" path="res://scripts/arena.gd" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/sfx_player.gd" id="4_audio"]
 
 [node name="Main" type="Node2D" unique_id=1504712062]
 process_mode = 3
@@ -23,3 +24,7 @@ process_mode = 1
 process_mode = 1
 
 [node name="HUD" parent="." unique_id=187870401 instance=ExtResource("3_hud")]
+
+[node name="Audio" type="Node" parent="."]
+process_mode = 3
+script = ExtResource("4_audio")

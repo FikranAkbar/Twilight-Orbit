@@ -2,7 +2,7 @@
 
 > Formerly "Dungeon Orbit"; renamed to **Twilight Orbit** on 2026-12-20 (user decision, v1.0 wrapper). The project folder slug stays `dungeon-orbit`.
 
-Status: v0.7 / **v1.0 wrapper** — Twilight Orbit rebrand, live-diorama main menu (`State.MENU`), local save (`user://save.cfg`), storybook UI buttons + 9-slice upgrade cards (`ui_card_bg`), on top of Rombak Total v2 (hand-drawn Twilight Storybook pack, camera zoom 1.25, Y-sorted world + props, additive VFX, storybook HUD) (updated: 2026-12-20)
+Status: v0.7 / **v1.0 wrapper + S9 audio** — Twilight Orbit rebrand, live-diorama main menu (`State.MENU`), local save (`user://save.cfg`), storybook UI buttons + 9-slice upgrade cards (`ui_card_bg`), 8 SFX WAV + `music_run.mp3` loop with ducking/streak pitch/mute wired (`scripts/sfx_player.gd`), on top of Rombak Total v2 (hand-drawn Twilight Storybook pack, camera zoom 1.25, Y-sorted world + props, additive VFX, storybook HUD) (updated: 2026-12-20)
 Inputs: `docs/GDD_v0.1_original.md`, `docs/GDD_expanded_arena_input.md`, `docs/proposals/rombak_total_v2_twilight_storybook.md` (v2 build-lane spec), reference art in `art/reference/`
 (`key_visual.jpg`, `expanded_map_overview.jpg`, `expanded_midrun_mockup.jpg`, `expanded_open_arena.jpg`, `hd2d_batch1_design_sheet.jpg`, `hd2d_batch2_environment_sheet.jpg`, `storybook_twilight_mockup.jpg`). Current assets = **Twilight Storybook v2** hand-drawn pack sliced from `art/twilight_v2/raw/*.jpg` by `art/twilight_v2/extract_v2.py` (manifest `art/twilight_v2/manifest.json`); the previous packs (`art/twilight_storybook/`, `art/hd2d/`, `art/placeholder/`) are kept as reference only.
 Decisions marked `DEFAULT` were taken without a user answer and can be overridden (gate G3 still open).
@@ -115,15 +115,15 @@ Twilight Storybook v2 contract (GDD v0.6): 2x retina PNG, Linear filter, full RG
 | ui_btn_guide | assets/ui/ui_btn_guide.png | sprite | 96x96 | 96x96 (menu) | 1 | static | ready | opens the HOW TO PLAY modal |
 | ui_icon_trophy | assets/ui/ui_icon_trophy.png | sprite | 64x64 | 34 px in the Best pill | 1 | static | ready | best-time record icon |
 | ui_hp_bar | assets/ui/ui_hp_bar.png | 9-slice | TBD | 76x16 HUD | 1 | - | todo | HP bars still code-drawn |
-| sfx_shoot | assets/audio/sfx/sfx_shoot.wav | sfx | - | - | - | - | todo | WAV 44.1k/16-bit/mono |
-| sfx_hit | assets/audio/sfx/sfx_hit.wav | sfx | - | - | - | - | todo | |
-| sfx_orb_hit | assets/audio/sfx/sfx_orb_hit.wav | sfx | - | - | - | - | todo | |
-| sfx_hurt | assets/audio/sfx/sfx_hurt.wav | sfx | - | - | - | - | todo | |
-| sfx_pickup | assets/audio/sfx/sfx_pickup.wav | sfx | - | - | - | - | todo | |
-| sfx_levelup | assets/audio/sfx/sfx_levelup.wav | sfx | - | - | - | - | todo | |
-| sfx_win | assets/audio/sfx/sfx_win.wav | sfx | - | - | - | - | todo | |
-| sfx_gameover | assets/audio/sfx/sfx_gameover.wav | sfx | - | - | - | - | todo | |
-| music_run | assets/audio/music/music_run.ogg | music loop | - | - | - | - | todo | OGG Vorbis |
+| sfx_shoot | assets/audio/sfx/sfx_shoot.wav | sfx | WAV 44.1k/16-bit/mono, 0.13 s | - | - | pitch jitter 0.94-1.08, -9 dB, cd 0.05 s | ready | Arcane Bolt fired (`player.gd` `_fire_at`) |
+| sfx_hit | assets/audio/sfx/sfx_hit.wav | sfx | 44.1k/16-bit/mono, 0.10 s | - | - | pitch jitter 0.92-1.10, -7 dB, cd 0.045 s | ready | bolt hits enemy (`projectile.gd`) |
+| sfx_orb_hit | assets/audio/sfx/sfx_orb_hit.wav | sfx | 44.1k/16-bit/mono, 0.15 s | - | - | pitch jitter 0.95-1.08, -8 dB, cd 0.045 s | ready | orbit blade hits enemy (`orbit_blade.gd`) |
+| sfx_hurt | assets/audio/sfx/sfx_hurt.wav | sfx | 44.1k/16-bit/mono, 0.24 s | - | - | pitch jitter 0.97-1.03, -3 dB, cd 0.08 s | ready | player takes damage (`player.gd` `take_damage`) |
+| sfx_pickup | assets/audio/sfx/sfx_pickup.wav | sfx | 44.1k/16-bit/mono, 0.16 s | - | - | gem streak pitch 1.00-1.38 (+0.035/gem, 0.45 s window), -6 dB, cd 0.045 s | ready | XP gem collected (`main.gd` `_on_gem_collected`) |
+| sfx_levelup | assets/audio/sfx/sfx_levelup.wav | sfx | 44.1k/16-bit/mono, 0.78 s | - | - | pitch 1.0 (shrine heal 0.92), -3 dB, cd 0.15 s | ready | level up / chest opened / shrine heal (`main.gd`) |
+| sfx_win | assets/audio/sfx/sfx_win.wav | sfx | 44.1k/16-bit/mono, 1.35 s | - | - | pitch 1.0, -2 dB | ready | survive 3:00 (`main.gd` `_win`) |
+| sfx_gameover | assets/audio/sfx/sfx_gameover.wav | sfx | 44.1k/16-bit/mono, 1.05 s | - | - | pitch 1.0, -3 dB | ready | player dies (`main.gd` `_on_player_died`) |
+| music_run | assets/audio/music/music_run.mp3 | music loop | MP3 48 kHz stereo, 179.64 s, 4.30 MB | - | loop=true (`AudioStreamMP3`) | -10 dB PLAY, -16 dB MENU/PAUSED/LEVELUP, -24 dB WIN/GAMEOVER (10 dB/s) | ready | Suno BGM, GDD §10 |
 
 Fonts: default Godot Label font with `outline_size` 6-7 and `#251D2B` ink outline. The current set is `art/twilight_v2/` (copied into `assets/`); the previous packs `art/twilight_storybook/`, `art/hd2d/` and the old 16 px pixel placeholders in `art/placeholder/` are kept for reference only, not referenced by any scene. `ui_icons` (4-frame strip) is dropped: replaced by the three separate `ui_icon_gem` / `ui_icon_skull` / `ui_btn_pause` rows.
 
@@ -173,10 +173,14 @@ Balance target: reach level 4-6 by 3:00 with typical play; standing still in the
 - **Local save (`scripts/save_data.gd` -> `user://save.cfg`)**: `[records] best_time` (<= 180), `best_kills`, `wins`; `[settings] sfx_muted` (applied to AudioServer bus 0 at boot). `record_run(time_s, kills, won)` returns `{new_best_time, new_best_kills}`; harness runs (`--autoplay`, `--selftest`, `--shot*`, `--noinput`) never write the file.
 
 ## 9. Juice list
-TBD (after G3) — planned: hit flash (in), damage flash on player (in), gem streak pitch, screen shake on hurt, level-up flash, chest glow, shrine orb pulse.
+In: hit flash, damage flash on player, gem streak pitch (sfx_pickup +0.035/gem within 0.45 s, clamped 1.00-1.38, S9), chest/shrine glow, music ducking on pause/level-up. Planned: screen shake on hurt, level-up flash, shrine orb pulse.
 
 ## 10. Audio list
-Rows `sfx_*` and `music_run` in section 6 (all todo).
+Wired in S9 (`scripts/sfx_player.gd`, child node `Main/Audio`, `process_mode = ALWAYS` so SFX and ducked BGM keep playing while the tree is paused; 12-player round-robin pool):
+- BGM `music_run.mp3` (`AudioStreamMP3`, `loop = true`): starts on boot at -16 dB (MENU), swells to -10 dB in PLAY, ducks to -16 dB in PAUSED/LEVELUP, fades to -24 dB on WIN/GAMEOVER (10 dB/s in `_process`).
+- SFX rows `sfx_*` in section 6 (all `ready`): per-SFX cooldown throttle (0.045-0.5 s) + pitch jitter + XP gem streak pitch; `sfx_levelup` also fires for chest open and shrine heal (shrine 0.92 pitch).
+- Mute: `AudioServer.set_bus_mute(0, muted)` applied at boot from `SaveData.apply_mute()` and immediately on the menu/pause Sound ON/OFF toggle (`SaveData.set_muted`, persisted as `sfx_muted`).
+- Verified headless: 9/9 streams load as `AudioStream` (8 `AudioStreamWAV` + 1 `AudioStreamMP3`), selftest `audio_ok=true`, `bus_mute_ok=true`, ducking PLAY -10 / PAUSED -16 / WIN -24 measured, 0 errors in `--autoplay`.
 
 ## 11. Android release notes
 - Portrait only, 720x1280 base, canvas_items/expand/fractional; gl_compatibility; Linear filter (`default_texture_filter=1`).
@@ -189,4 +193,4 @@ Rows `sfx_*` and `music_run` in section 6 (all todo).
 - Perf note for the wide arena: 60 enemies max, 120 gems max (merged), 1 floor draw call (repeating sprite) — replaces TileMapLayer for now; cull/reposition stragglers.
 
 ## 12. Out of scope / backlog
-Mini-boss / boss, infinte map, water/moat tiles, second chest, ricochet/split, enemy pathfinding (they slide on pillars), second character, pixel font, TileMapLayer migration, audio, UI texture pass (joystick/card/hp-bar rows), meta-progression. (Braziers, pines, bushes, boulders, broken columns, flagstones, mushrooms, additive VFX and the 3 HUD icons moved INTO scope in v0.6.)
+Mini-boss / boss, infinte map, water/moat tiles, second chest, ricochet/split, enemy pathfinding (they slide on pillars), second character, pixel font, TileMapLayer migration, UI texture pass (joystick/hp-bar rows), meta-progression. (Braziers, pines, bushes, boulders, broken columns, flagstones, mushrooms, additive VFX and the 3 HUD icons moved INTO scope in v0.6.)

@@ -32,16 +32,24 @@
 </head>
 <body>
 <h1>Twilight Orbit — progress board</h1>
-<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 · arena luas + Twilight Storybook v2 (2x retina, scale 0.5, Linear) · <b>v1.0 wrapper</b>, 20 Des 2026 · repo <code>FikranAkbar/Twilight-Orbit</code> (folder <code>dungeon-orbit</code>)</p>
+<p>Godot 4.7.2 · portrait 720x1280 · world 2880x2880 + Camera2D zoom 1.25 · arena luas + Twilight Storybook v2 (2x retina, scale 0.5, Linear) · <b>v1.0 wrapper + S9 audio</b>, 20 Des 2026 · repo <code>FikranAkbar/Twilight-Orbit</code> (folder <code>dungeon-orbit</code>)</p>
 <div class="badges">
-  <span class="b ok">verify.sh ALL OK (18 .gd)</span>
-  <span class="b ok">--selftest: menu_ok · menu_play_ok · pause_held · resumed_ok · win_overlay state=5</span>
-  <span class="b ok">--autoplay win 180.0 s · 409 kill · lv 21 · 0 error</span>
-  <span class="b ok">--shotmenu / --shotlevelup / --shot 720x1280</span>
+  <span class="b ok">verify.sh ALL OK (19 .gd)</span>
+  <span class="b ok">--selftest: menu_ok · menu_play_ok · pause_held · resumed_ok · sound_toggle_ok · audio_ok · win_overlay state=5</span>
+  <span class="b ok">--autoplay win 180.0 s · 411 kill · lv 21 · 0 error</span>
+  <span class="b ok">Audio S9: 8 SFX WAV + music_run.mp3 loop · 9/9 stream load ok</span>
   <span class="b ok">G3: user main v0.8 → seru</span>
   <span class="b warn">Android export (templates/JDK/SDK) belum</span>
-  <span class="b warn">Audio + ui_joystick / ui_hp_bar belum</span>
+  <span class="b warn">ui_joystick / ui_hp_bar belum</span>
 </div>
+
+<h2>Baru di S9 (Audio Integration, 20 Des 2026)</h2>
+<ul>
+  <li><b>Aset audio</b>: 8 SFX WAV (44.1 kHz / 16-bit / mono, 0.10-1.35 s) + <code>music_run.mp3</code> (48 kHz stereo, 179.64 s, 4.30 MB) dari <code>art/audio_drop/</code> → <code>assets/audio/sfx/</code> + <code>assets/audio/music/</code>; semuanya ter-load sebagai AudioStream (9/9).</li>
+  <li><b>Node <code>Main/Audio</code></b> (<code>scripts/sfx_player.gd</code>, <code>process_mode = ALWAYS</code>): BGM loop <code>loop=true</code> + ducking otomatis — -16 dB (MENU/PAUSED/LEVELUP), -10 dB (PLAY), -24 dB (WIN/GAMEOVER), 10 dB/s; pool 12 <code>AudioStreamPlayer</code> round-robin, cooldown per-SFX (0.045-0.5 s), pitch jitter, streak pitch gem XP (1.00-1.38, +0.035 per gem dalam 0.45 s).</li>
+  <li><b>Wiring</b>: <code>player.gd</code> (shoot, hurt), <code>projectile.gd</code> (hit), <code>orbit_blade.gd</code> (orb_hit), <code>main.gd</code> (pickup, levelup, levelup 0.92 pitch untuk shrine, win, gameover).</li>
+  <li><b>Mute</b>: <code>SaveData.sfx_muted</code> → <code>AudioServer.set_bus_mute(0, muted)</code> saat boot + langsung dari tombol Sound ON/OFF (menu & pause).</li>
+</ul>
 
 <h2>Baru di v1.0 (rebrand + Live Diorama Main Menu + Local Save + Storybook UI)</h2>
 <ul>
@@ -74,14 +82,14 @@
       <tr><td>Panah tepi layar ke chest/shrine (badge 40 px)</td><td>jalan</td></tr>
       <tr><td>Aset Twilight Storybook v2: 38 PNG di manifest (21 sprite, 2 tile, 11 UI, 4 VFX) + 7 raw sheet + 2 slicer</td><td>ter-wire</td></tr>
       <tr><td>Main menu live diorama + guide modal + best pill + save lokal</td><td>jalan (v1.0)</td></tr>
-      <tr><td>Dokumen: GDD v0.7 (rebrand + §5 states + §8 UI), CONCEPT, DECISIONS, BACKLOG, CHANGELOG v1.0, RUN, HANDOFF_SPEC v1.0, README</td><td>up-to-date</td></tr>
+      <tr><td>Audio S9: 8 SFX WAV + music_run.mp3 loop, ducking per state, pool 12, cooldown, streak pitch, mute bus 0</td><td>jalan (S9)</td></tr>
+      <tr><td>Dokumen: GDD v0.7 (rebrand + §5 states + §8 UI + §10 audio), CONCEPT, DECISIONS, BACKLOG, CHANGELOG v1.0 + S9, RUN, HANDOFF_SPEC v1.0, README</td><td>up-to-date</td></tr>
     </table>
   </div>
   <div>
     <h2>Belum / berikutnya</h2>
     <ul>
       <li><b>Android export (S12)</b>: template 4.7.2 + JDK 17 + Android SDK → APK debug ke HP; package id <code>com.fikranakbar.twilightorbit</code>.</li>
-      <li><b>Audio</b>: 8 SFX WAV + 1 music loop OGG (toggle suara sudah tersimpan & mute bus 0).</li>
       <li><b>UI sisa</b>: <code>ui_joystick_base</code>, <code>ui_joystick_knob</code>, <code>ui_hp_bar</code>.</li>
       <li>Polandia: partikel kematian, muzzle flash, tile_floor patch 512 px berulang, chest kedua di map.</li>
       <li>v1.1 (parkir): karakter kedua (panah &lt; &gt; di menu), ranged enemy, exotic weapons.</li>

@@ -41,9 +41,19 @@ func _on_body_entered(body: Node) -> void:
 			return
 		_hit[id] = true
 		body.call("take_damage", damage)
+		_play_sfx("hit")
 		if pierce > 0:
 			pierce -= 1
 		else:
 			queue_free()
 	elif body.is_in_group("solids"):
 		queue_free()
+
+
+func _play_sfx(id: String) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return
+	var a: Node = scene.get_node_or_null("Audio")
+	if a != null:
+		a.call("play", id, 0.0)

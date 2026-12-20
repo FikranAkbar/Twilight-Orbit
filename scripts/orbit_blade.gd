@@ -16,3 +16,8 @@ func _process(delta: float) -> void:
 func _on_body_entered(body: Node) -> void:
 	if body != null and body.has_method("take_damage"):
 		body.call("take_damage", damage)
+		var scene: Node = get_tree().current_scene
+		if scene != null:
+			var a: Node = scene.get_node_or_null("Audio")
+			if a != null:
+				a.call("play", "orb_hit", 0.0)

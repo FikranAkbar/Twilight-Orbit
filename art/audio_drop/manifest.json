@@ -1,0 +1,107 @@
+{
+  "pack": "audio_drop",
+  "style": "twilight-storybook-audio",
+  "date": "2026-12-20",
+  "notes": "8 synthesized Twilight Storybook SFX (44.1 kHz / 16-bit / mono WAV, via build_sfx.py) + 1 user-generated Suno BGM track (music_run.mp3, 179.64s stereo 48kHz MP3, natively supported by Godot 4.7.2 AudioStreamMP3 with loop=true).",
+  "assets": [
+    {
+      "id": "sfx_shoot",
+      "file": "sfx/sfx_shoot.wav",
+      "target": "assets/audio/sfx/sfx_shoot.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.13,
+      "volume_db": -9.0,
+      "pitch_jitter": [0.94, 1.08],
+      "notes": "Airy crystalline arcane bolt cast; subtle pitch jitter prevents fatigue at 0.18s min fire interval"
+    },
+    {
+      "id": "sfx_hit",
+      "file": "sfx/sfx_hit.wav",
+      "target": "assets/audio/sfx/sfx_hit.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.10,
+      "volume_db": -7.0,
+      "pitch_jitter": [0.92, 1.10],
+      "notes": "Tactile soft impact thud when bolt hits enemy"
+    },
+    {
+      "id": "sfx_orb_hit",
+      "file": "sfx/sfx_orb_hit.wav",
+      "target": "assets/audio/sfx/sfx_orb_hit.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.15,
+      "volume_db": -8.0,
+      "pitch_jitter": [0.95, 1.08],
+      "notes": "Crisp metallic chakram slice + shimmer when orbit blade hits enemy"
+    },
+    {
+      "id": "sfx_hurt",
+      "file": "sfx/sfx_hurt.wav",
+      "target": "assets/audio/sfx/sfx_hurt.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.24,
+      "volume_db": -3.0,
+      "pitch_jitter": [0.97, 1.03],
+      "notes": "Warm deep warning thump when player takes contact damage"
+    },
+    {
+      "id": "sfx_pickup",
+      "file": "sfx/sfx_pickup.wav",
+      "target": "assets/audio/sfx/sfx_pickup.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.16,
+      "volume_db": -6.0,
+      "pitch_jitter": [0.96, 1.16],
+      "notes": "Sparkly crystal XP gem ding; optional streak pitch escalation (+0.03 per rapid gem, capped at +0.35)"
+    },
+    {
+      "id": "sfx_levelup",
+      "file": "sfx/sfx_levelup.wav",
+      "target": "assets/audio/sfx/sfx_levelup.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 0.78,
+      "volume_db": -3.0,
+      "pitch_jitter": [1.0, 1.0],
+      "notes": "Radiant Twilight harp/celesta ascending arpeggio on level-up or treasure chest opened"
+    },
+    {
+      "id": "sfx_win",
+      "file": "sfx/sfx_win.wav",
+      "target": "assets/audio/sfx/sfx_win.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 1.35,
+      "volume_db": -2.0,
+      "pitch_jitter": [1.0, 1.0],
+      "notes": "Storybook victory fanfare on surviving 3:00"
+    },
+    {
+      "id": "sfx_gameover",
+      "file": "sfx/sfx_gameover.wav",
+      "target": "assets/audio/sfx/sfx_gameover.wav",
+      "kind": "sfx",
+      "format": "wav_44100_16bit_mono",
+      "duration_s": 1.05,
+      "volume_db": -3.0,
+      "pitch_jitter": [1.0, 1.0],
+      "notes": "Gentle descending twilight harp cadence on Game Over"
+    },
+    {
+      "id": "music_run",
+      "file": "music/music_run.mp3",
+      "target": "assets/audio/music/music_run.mp3",
+      "kind": "music",
+      "format": "mp3_48000_stereo",
+      "duration_s": 179.64,
+      "volume_db": -10.0,
+      "loop": true,
+      "notes": "User-generated Suno Twilight Storybook gameplay soundtrack (~3:00). Play softly (-16 dB) on Main Menu/Pause/LevelUp, normal (-10 dB) in Play, fade out on Win/Game Over. Godot 4.7.2 natively plays AudioStreamMP3 with loop=true (or convert to .ogg if preferred)."
+    }
+  ]
+}

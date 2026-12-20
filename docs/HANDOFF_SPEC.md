@@ -101,7 +101,7 @@ Forbidden asset moves: opaque or solid-colour background, jagged/aliased edges, 
 sheet layouts (must be a single horizontal strip with `hframes`), filenames with uppercase or spaces, baking text into sprites (use `Label`),
 changing a row's frame size or frame count without updating GDD section 6 + the scene `hframes`.
 
-Not made yet (rows exist in GDD section 6, all `todo`): `ui_joystick_base.png`, `ui_joystick_knob.png`, `ui_hp_bar.png` — 8 `sfx_*.wav` (44.1 kHz/16-bit/mono) + `music_run.ogg`.
+Not made yet (rows exist in GDD section 6, all `todo`): `ui_joystick_base.png`, `ui_joystick_knob.png`, `ui_hp_bar.png`. Audio pack `art/audio_drop/` (manifest.json + build_sfx.py, 8 `sfx_*.wav` 44.1 kHz/16-bit/mono + `music_run.mp3` 48 kHz stereo 179.64 s) is integrated -> `assets/audio/sfx/` + `assets/audio/music/` (S9 done).
 Previous packs (`art/twilight_storybook/` Twilight Storybook Ruins, `art/hd2d/` HD 2D Illustrated, `art/placeholder/` 16 px pixel placeholders) are superseded, kept for reference only, not referenced by scenes.
 
 ## 4. Code & scene contract (only for changes Hermes approved after a GDD update)
@@ -110,7 +110,7 @@ Node names / paths that scripts depend on — never rename:
 
 | scene | nodes (script touches) |
 |---|---|
-| `scenes/main.tscn` | `Main` (process_mode 3 = ALWAYS, `scripts/main.gd`) -> `Arena` (mode 1, `scripts/arena.gd`: floor, wall bands, plaza, decals), `YSortWorld` (mode 1, `y_sort_enabled = true`: pillars, player, enemies, landmarks, tall props), `Projectiles`, `Gems` (mode 1), `HUD` (instance of `scenes/ui/hud.tscn`) |
+| `scenes/main.tscn` | `Main` (process_mode 3 = ALWAYS, `scripts/main.gd`) -> `Arena` (mode 1, `scripts/arena.gd`: floor, wall bands, plaza, decals), `YSortWorld` (mode 1, `y_sort_enabled = true`: pillars, player, enemies, landmarks, tall props), `Projectiles`, `Gems` (mode 1), `HUD` (instance of `scenes/ui/hud.tscn`), `Audio` (mode 3 = ALWAYS, `scripts/sfx_player.gd`: BGM `AudioStreamMP3` loop + 12 pooled `AudioStreamPlayer`s built in code) |
 | `scenes/gameplay/player.tscn` | `CollisionShape2D` (r 36), `Shadow`, `Sprite` (scale 0.5, 1 frame idle / 4 frames run, y -48, texture + hframes swapped idle<->run), `HpBack`, `HpFill` (72x16 offsets at y -126..-110; `size.x` is the HP bar), `OrbitPivot` (children: `OrbitRing` + blades, created in code), `Camera` (zoom 1.25, smoothing on, speed 8) |
 | `scenes/gameplay/enemy.tscn` | `CollisionShape2D` (radius set from `balance.gd` cfg), `Sprite` (scale 0.5, hframes 2, texture from cfg, y -24 slime/imp or -40 skeleton); `Shadow`, `HpBack`/`HpFill` created in `enemy.gd` at runtime (48x8 / 44x4) |
 | `scenes/gameplay/projectile.tscn` | `CollisionShape2D` (r 16), `Sprite` (scale 0.45, `assets/vfx/projectile_bolt.png`, `CanvasItemMaterial` BLEND_MODE_ADD) |
@@ -126,7 +126,8 @@ Collision layers: player body layer 1 mask 4; enemies layer 2 mask 4; walls/pill
 Signals: `player.died`; `enemy.died(pos, xp)`; `xp_gem.collected(amount)`; `landmark.used(kind)`; `hud.move_changed(vec)`, `hud.pause_pressed`, `hud.resume_pressed`, `hud.retry_pressed`, `hud.menu_pressed`, `hud.play_pressed`, `hud.sound_toggled(muted)`, `hud.upgrade_chosen(id)`; `TouchJoystick.moved(vec)`.
 HUD API used by main: `set_time(t)`, `set_kills(n)`, `set_level(l)`, `set_xp(ratio)`, `set_indicators(targets, cam_center, cam_zoom)`, `show_menu(records, muted)` (records = `{best_time, best_kills, wins}`), `hide_menu()`, `show_gameplay_hud(on)` (top bar + joystick + indicator + pause button), `is_guide_open()`, `close_guide() -> bool`, `show_upgrade(options, title = "LEVEL UP" | "TREASURE!")`, `show_pause(t, k, l, muted)`, `show_game_over(t, k, l, new_best)`, `show_win(t, k, l, new_best)`, `hide_overlay()`.
 Main states: `enum State { MENU, PLAY, PAUSED, LEVELUP, GAMEOVER, WIN }` (MENU = 0); tree is paused with `get_tree().paused = true` for PAUSED/LEVELUP/GAMEOVER/WIN only — MENU runs unpaused so the diorama animates. Boot: MENU by default, PLAY when any harness flag is present. `player.set_menu_showcase(true|false)` parks the mage at the plaza with 3 showcase blades + OrbitRing and disables input/auto-fire. RETRY reloads with `get_tree().set_meta("auto_start_play", true)`; MAIN MENU reloads without it; `scripts/save_data.gd` (static helper, `user://save.cfg`) holds records/settings and never writes in harness runs.
-Pause rule: `main` and `HUD` (and the joystick/overlay inside it) stay `PROCESS_MODE_ALWAYS`; gameplay containers/instances are `PROCESS_MODE_PAUSABLE` (children of an ALWAYS node inherit ALWAYS, so this must be set explicitly).
+Pause rule: `main`, `HUD` (and the joystick/overlay inside it) and `Audio` stay `PROCESS_MODE_ALWAYS`; gameplay containers/instances are `PROCESS_MODE_PAUSABLE` (children of an ALWAYS node inherit ALWAYS, so this must be set explicitly).
+Audio rule: all SFX go through `Main/Audio` (`scripts/sfx_player.gd`) via `audio.play(id, pitch_override = 0.0)`; `main.gd` calls `audio.set_state("MENU"|"PLAY"|"PAUSED"|"LEVELUP"|"WIN"|"GAMEOVER")` on every state change (BGM ducking -16/-10/-16/-16/-24/-24 dB, 10 dB/s). SFX ids: `shoot`, `hit`, `orb_hit`, `hurt`, `pickup`, `levelup`, `win`, `gameover`; per-SFX cooldown throttle + pitch jitter live in `CFG`, `pickup` uses the gem-streak pitch (1.00..1.38, +0.035 per gem within 0.45 s). New gameplay scripts must call `get_tree().current_scene.get_node_or_null("Audio")` — never create a second audio node or autoload. `_exit_tree` stops players and `OS.delay_msec(250)` so quit/reload prints no "resources still in use at exit".
 
 GDScript conventions in this project: tabs, typed where it does not fight dynamic property access (`var p = Scene.instantiate()` untyped,
 `body.call("take_damage", d)`, `player.call("heal", n)`); `@onready` node refs; `preload` constants at the top; `snake_case.gd`
@@ -141,7 +142,7 @@ Run from anywhere, `G=/Applications/Godot.app/Contents/MacOS/Godot`, `P=~/Projec
 | Check | Command | Pass |
 |---|---|---|
 | import + parse + 5 s headless run | `bash ~/.hermes/profiles/godot/skills/game-dev/godot-2d-android/scripts/verify.sh ~/Projects/games/dungeon-orbit 300` | every script `ok`, `ALL OK`, no `SCRIPT ERROR` / `Parse Error` / `ERROR:` lines |
-| menu->play + pause/resume/win state machine | `$G --headless --path $P --quit-after 900 -- --selftest` | `menu_play_ok=true`, `pause_held=true`, `resumed_ok=true`, `win overlay state=5` (selftest also checks MENU boots unpaused, menu layer visible, `guide_ok=true` for open/close of the HOW TO PLAY modal, `sound_toggle_ok=true`, PLAY -> PLAY with showcase cleared; MAIN MENU -> MENU is the plain reload path covered by `--shotmenu`/manual runs) |
+| menu->play + pause/resume/win state machine | `$G --headless --path $P --quit-after 900 -- --selftest` | `menu_play_ok=true`, `pause_held=true`, `resumed_ok=true`, `win overlay state=5` (selftest also checks MENU boots unpaused, menu layer visible, `guide_ok=true` for open/close of the HOW TO PLAY modal, `sound_toggle_ok=true bus_mute_ok=true`, `audio_ok=true music_playing=true`, PLAY -> PLAY with showcase cleared; MAIN MENU -> MENU is the plain reload path covered by `--shotmenu`/manual runs) |
 | full-run bot (about 3 min, real time; quits itself at win / game over) | `$G --headless --path $P --quit-after 40000 -- --autoplay` | `greybox: win time=180.0 ...` or a `game over` line, 0 ERROR lines |
 | no-input run (stands still) | `$G --headless --path $P --quit-after 30000` | `greybox: game over ...` before 0:45 game time |
 | gameplay screenshot | `$G --path $P --resolution 720x1280 -- --autoplay --shot=/ABS/file.png --shottime=12` | `err=0 size=(720, 1280)`, file read via vision and looks crisp |
@@ -163,11 +164,11 @@ best_kills, wins, sfx_muted). `main.gd`: `State.MENU` first, boot into the live 
 reload, back button per state, `--shotmenu=`, `--noinput`, `record_run` gated by harness. `hud.gd`: MenuLayer (logo 560 px sine float,
 Best pill, PLAY 440x120, 96x96 sound toggle + guide, HOW TO PLAY modal), storybook pause/end overlays (`ui_btn_primary`/`ui_btn_secondary`
 + sound toggle + MAIN MENU + NEW BEST badge), upgrade cards on `ui_card_bg` 9-slice (`StyleBoxTexture`, margins 64/56), gameplay HUD
-hidden while in MENU. Verified: see section 5 outputs in `docs/CHANGELOG.md` v1.0.
+hidden while in MENU. S9 audio (2026-12-20): `scripts/sfx_player.gd` on `Main/Audio` (ALWAYS): BGM `music_run.mp3` loop + ducking (-16 MENU/PAUSED/LEVELUP, -10 PLAY, -24 WIN/GAMEOVER), 12-voice SFX pool, cooldown throttle, pitch jitter, gem-streak pitch, mute -> AudioServer bus 0; 9 files in `assets/audio/`. Verified: see section 5 outputs in `docs/CHANGELOG.md` v1.0 + S9 entry.
 
 Still open:
 1. Android export not set up: export templates 4.7.2, JDK 17, Android SDK missing -> S12 (package id `com.fikranakbar.twilightorbit`).
-2. Audio: 8 SFX + 1 music loop todo (sound toggle already persists `sfx_muted` and mutes AudioServer bus 0).
+2. Audio: done in S9 — 8 SFX WAV + `music_run.mp3` loop wired through `scripts/sfx_player.gd` (`Main/Audio`), BGM ducking, 12-voice pool, cooldown throttle, gem-streak pitch, SaveData.sfx_muted -> AudioServer bus 0; 9/9 streams load (see GDD §10).
 3. UI textures todo: `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` (joystick code-drawn, HP bars code-drawn).
 4. Layout has 1 chest (overview map shows 2); tile_floor pink patches repeat every 512 world px (subtle).
 5. Optional polish from the proposals: death particle bursts, muzzle flash, character select arrows `< >` in the menu (v1.1), ranged enemy, exotic weapons (parked in `docs/proposals/main_menu_and_rebrand_twilight_orbit.md` §7).

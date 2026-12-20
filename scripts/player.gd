@@ -215,6 +215,7 @@ func _nearest_enemy():
 func _fire_at(target) -> void:
 	var container: Node = get_tree().current_scene.get_node("Projectiles")
 	var base_angle: float = (target.global_position - global_position).angle()
+	_play_sfx("shoot")
 	for i in multi_shot:
 		var ang: float = base_angle
 		if multi_shot > 1:
@@ -230,11 +231,21 @@ func _fire_at(target) -> void:
 		p.global_position = global_position + p.dir * 44.0
 
 
+func _play_sfx(id: String, pitch: float = 0.0) -> void:
+	var scene: Node = get_tree().current_scene
+	if scene == null:
+		return
+	var a: Node = scene.get_node_or_null("Audio")
+	if a != null:
+		a.call("play", id, pitch)
+
+
 func take_damage(amount: float) -> void:
 	if not alive or invuln > 0.0:
 		return
 	hp -= amount
 	invuln = B.PLAYER_IFRAMES
+	_play_sfx("hurt")
 	_update_hp_bar()
 	modulate = Color(1.0, 0.45, 0.45)
 	var tw := create_tween()

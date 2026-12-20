@@ -21,7 +21,7 @@ Slices of <= 1 sitting. Top = next. Mechanic changes go into docs/GDD.md before 
 - [ ] S8b Remaining UI textures: `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar`
 - [x] S11 v1.0 wrapper: rebrand to Twilight Orbit (`project.godot` + all docs), `State.MENU` live diorama main menu (3 showcase orbit blades + OrbitRing), `scripts/save_data.gd` (`user://save.cfg`: best_time, best_kills, wins, sfx_muted), Guide modal, NEW BEST badge, MAIN MENU buttons, `--shotmenu=` harness flag, `--noinput` alias
 - [ ] S12 Android export: templates 4.7.2 + JDK 17 + Android SDK -> debug APK on the phone (package id `com.fikranakbar.twilightorbit`)
-- [ ] S9 Audio: 8 SFX WAV + 1 music loop OGG
+- [x] S9 Audio: 8 SFX WAV (44.1k/16-bit/mono) + music_run.mp3 loop via `scripts/sfx_player.gd` (`Main/Audio`, ALWAYS): BGM ducking -16/-10/-24 dB per state, 12-voice pool, per-SFX cooldown, pitch jitter, XP gem streak pitch, SaveData.sfx_muted -> AudioServer bus 0; wired in player/projectile/orbit_blade/main; verified 9/9 streams load, selftest audio_ok + bus_mute_ok, autoplay 0 errors
 - [ ] S10 Release: keystore, AAB via Android build template, icons 192x192 + adaptive 432x432, multi-ratio + safe-area test on the phone
 
 ## Deferred / not in v0.1

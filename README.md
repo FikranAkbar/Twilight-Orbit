@@ -22,7 +22,7 @@ You play a hooded mage in a ruined twilight courtyard: one thumb drags to kite t
 | Stationary run (no input) | `game over time=30.5` (dies before 0:45) |
 | Screenshots 720x1280 | main menu (live diorama), storybook upgrade cards, gameplay |
 
-Honest gaps: **no Android export yet** (export templates 4.7.2, JDK 17 and the Android SDK are not installed on the build Mac), **no audio yet** (8 SFX + 1 music loop are specified in the GDD; the sound toggle already persists and mutes the master bus), joystick and HP bars are still code-drawn (`ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` are todo).
+Honest gaps: **no Android export yet** (export templates 4.7.2, JDK 17 and the Android SDK are not installed on the build Mac), joystick, and HP bars are still code-drawn (`ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` are todo). Audio is in since S9: 8 SFX WAV + `music_run.mp3` loop through `scripts/sfx_player.gd`, sound toggle persists `sfx_muted` and mutes the master bus.
 
 ## What is in v1.0
 
@@ -116,7 +116,7 @@ docs/                    GDD, CONCEPT, DECISIONS, CHANGELOG, BACKLOG, RUN, HANDO
 
 1. ~~v1.0 wrapper~~ done: rebrand, live-diorama main menu, local save, storybook UI.
 2. **Android export (next)** — export templates 4.7.2 + JDK 17 + Android SDK, debug APK (`com.fikranakbar.twilightorbit`), test on a physical phone (touch feel, safe area, FPS).
-3. **Audio** — 8 SFX + 1 music loop; finish `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar`.
+3. **UI textures** — finish `ui_joystick_base`, `ui_joystick_knob`, `ui_hp_bar` (audio is done in S9: 8 SFX + `music_run.mp3`).
 4. **v1.1 content (parked)** — character #2 in the menu showcase, ranged enemy, exotic weapons (chain lightning, boomerang rune, frost nova), mini-boss, second chest, meta-progression.
 
 ## How it is built

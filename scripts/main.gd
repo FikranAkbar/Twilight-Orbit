@@ -56,6 +56,7 @@ var _st_hold := 0.0
 @onready var ysort_root: Node2D = $YSortWorld
 @onready var projectiles_root: Node2D = $Projectiles
 @onready var gems_root: Node2D = $Gems
+@onready var audio: Node = $Audio
 
 
 func _ready() -> void:
@@ -91,6 +92,8 @@ func _ready() -> void:
 	hud.set_time(0.0)
 	hud.set_kills(0)
 	muted = bool(SaveData.apply_mute())
+	if audio != null:
+		audio.call("apply_mute", muted)
 	print("greybox: run start world=", L.WORLD_SIZE, " spawn=", L.SPAWN_POS, " viewport=", get_viewport_rect().size)
 	var auto_start := false
 	if get_tree().has_meta("auto_start_play"):
@@ -131,6 +134,8 @@ func _enter_menu(_instant: bool) -> void:
 	# Live-diorama main menu (GDD §5/§8): tree unpaused, mage parked at the plaza with 3 showcase blades + ring.
 	state = State.MENU
 	get_tree().paused = false
+	if audio != null:
+		audio.call("set_state", "MENU")
 	run_time = 0.0
 	if player != null:
 		player.call("set_menu_showcase", true)
@@ -144,6 +149,8 @@ func _enter_menu(_instant: bool) -> void:
 func _begin_play(instant: bool) -> void:
 	state = State.PLAY
 	get_tree().paused = false
+	if audio != null:
+		audio.call("set_state", "PLAY")
 	player.call("set_menu_showcase", false)
 	if cam != null:
 		cam.offset = Vector2.ZERO
@@ -171,6 +178,8 @@ func _goto_menu() -> void:
 func _on_sound_toggled(m: bool) -> void:
 	muted = m
 	SaveData.set_muted(m)
+	if audio != null:
+		audio.call("apply_mute", m)
 	print("greybox: sound_muted=", m)
 
 
@@ -320,6 +329,8 @@ func _on_enemy_died(pos: Vector2, xp_amount: int) -> void:
 func _on_gem_collected(amount: int) -> void:
 	xp += amount
 	hud.set_xp(float(xp) / float(xp_need))
+	if audio != null:
+		audio.call("play", "pickup")
 
 
 func _level_up() -> void:
@@ -328,6 +339,8 @@ func _level_up() -> void:
 	xp_need = B.XP_BASE + B.XP_STEP * (level - 1)
 	hud.set_level(level)
 	hud.set_xp(clampf(float(xp) / float(xp_need), 0.0, 1.0))
+	if audio != null:
+		audio.call("play", "levelup")
 	print("greybox: level up -> ", level)
 	_open_upgrade_screen("LEVEL UP")
 
@@ -339,6 +352,8 @@ func _open_upgrade_screen(title: String = "LEVEL UP") -> void:
 		return
 	state = State.LEVELUP
 	get_tree().paused = true
+	if audio != null:
+		audio.call("set_state", "LEVELUP")
 	hud.show_upgrade(choices, title)
 	auto_pick_id = choices[0]["id"]
 
@@ -365,11 +380,19 @@ func _on_upgrade_chosen(id: String) -> void:
 	hud.hide_overlay()
 	get_tree().paused = false
 	state = State.PLAY
+	if audio != null:
+		audio.call("set_state", "PLAY")
 
 
 func _on_landmark_used(kind: String) -> void:
 	if kind == "chest":
+		if audio != null:
+			audio.call("play", "levelup")
 		_open_upgrade_screen("TREASURE!")
+	else:
+		# shrine heal: same warm harp cue at a slightly lower (warmer) pitch
+		if audio != null:
+			audio.call("play", "levelup", 0.92)
 
 
 func _update_indicators() -> void:
@@ -394,6 +417,9 @@ func _on_move_changed(vec: Vector2) -> void:
 func _on_player_died() -> void:
 	state = State.GAMEOVER
 	get_tree().paused = true
+	if audio != null:
+		audio.call("set_state", "GAMEOVER")
+		audio.call("play", "gameover")
 	var res: Dictionary = SaveData.record_run(run_time, kills, false)
 	var nb: bool = bool(res["new_best_time"]) or bool(res["new_best_kills"])
 	hud.call("show_game_over", run_time, kills, level, nb)
@@ -410,6 +436,9 @@ func _quit_if_harness() -> void:
 func _win() -> void:
 	state = State.WIN
 	get_tree().paused = true
+	if audio != null:
+		audio.call("set_state", "WIN")
+		audio.call("play", "win")
 	var res: Dictionary = SaveData.record_run(run_time, kills, true)
 	var nb: bool = bool(res["new_best_time"]) or bool(res["new_best_kills"])
 	hud.call("show_win", run_time, kills, level, nb)
@@ -422,6 +451,8 @@ func _pause_game() -> void:
 		return
 	state = State.PAUSED
 	get_tree().paused = true
+	if audio != null:
+		audio.call("set_state", "PAUSED")
 	hud.call("show_pause", run_time, kills, level, muted)
 
 
@@ -431,6 +462,8 @@ func _resume_game() -> void:
 	hud.hide_overlay()
 	get_tree().paused = false
 	state = State.PLAY
+	if audio != null:
+		audio.call("set_state", "PLAY")
 
 
 func _retry() -> void:
@@ -543,8 +576,11 @@ func _tick_selftest(delta: float) -> void:
 				var g_after: bool = bool(hud.call("is_guide_open"))
 				print("greybox: selftest guide_ok=", g_open and g_closed and not g_after, " open=", g_open, " closed=", g_closed, " after=", g_after)
 				hud.emit_signal("sound_toggled", true)
+				var bus_mute_on: bool = AudioServer.is_bus_mute(0)
 				hud.emit_signal("sound_toggled", false)
-				print("greybox: selftest sound_toggle_ok=", not muted)
+				var bus_mute_off: bool = not AudioServer.is_bus_mute(0)
+				print("greybox: selftest sound_toggle_ok=", not muted, " bus_mute_ok=", bus_mute_on and bus_mute_off)
+				print("greybox: selftest audio_ok=", bool(audio.call("streams_ok")), " music_playing=", bool(audio.call("is_music_playing")), " music_db=", snappedf(float(audio.call("music_db")), 0.1), " target_db=", snappedf(float(audio.call("duck_target_db")), 0.1))
 				hud.emit_signal("play_pressed")
 				_st_wall = 0.0
 				_st_phase = 1
